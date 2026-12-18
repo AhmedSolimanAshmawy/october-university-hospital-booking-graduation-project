@@ -1,10 +1,38 @@
+# Secrets & Environment
 .env
 .env.*
 !.env.example
 *.pem
+*.key
+*.p12
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# Node.js / React / Vite
 node_modules/
 dist/
 build/
+coverage/
+*.log
+npm-debug.log*
+.vite/
+
+# Flutter / Dart
 .dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
 *.apk
+*.aab
+*.ipa
+
+# OS & Editors
+.DS_Store
+Thumbs.db
 .vscode/
+.idea/
+*.swp
