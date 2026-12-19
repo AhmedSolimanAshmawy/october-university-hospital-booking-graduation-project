@@ -39,16 +39,16 @@ The Cloud & DevOps Engineering track bridges application engineering and hospita
 
 ### 1.2 Full 8-Member Official Roster & Monorepo Layout
 
-| # | Official Student Name | Student ID | Major | Assigned Track & Primary Monorepo Scope |
+| # | Official Student Name | Student ID | Major | Role |
 | :-: | :--- | :-: | :-: | :--- |
-| 1 | **Ahmed Soliman Ahmed Ashmawy** | `23013413` | NT | **Cloud & DevOps Engineer** (`infra/`, `.github/workflows/`, AWS, Docker, Nginx, CI/CD) |
-| 2 | Ahmed Shaaban Tantawy Hafez | `23018238` | NT | **Backend Developer** (`backend/` — Node.js 20, Express.js JS, PostgreSQL 16, OpenAPI v1.0) |
-| 3 | Gamal Abdel Nasser Thabit Abdelgawad | `23016039` | NT | Team Member (Backend / Security / Infrastructure collaboration) |
-| 4 | Adham Tarek Ahmed Mohamed Hommam | `23014791` | NT | Team Member (Backend / Security / Quality collaboration) |
-| 5 | Abdelrahman Ahmed Bahy Mahmoud | `23017308` | CS | **Flutter Developer 1 (UI)** (`mobile/` — 22 Active Screens, RTL/LTR BLoC Architecture) |
-| 6 | Osama Abdulhamid Mahmoud Khedr | `23013378` | IS | Team Member (System Analysis / Integration / Testing collaboration) |
-| 7 | Omar Adel Ahmed Dawood | `23011622` | IS | **Flutter Developer 2 (Data & API)** (`mobile/` — `Dio` Client, `flutter_secure_storage`, Tests) |
-| 8 | Omar Mohamed El-Nahhas Omar | `23017749` | IS | **Web Dashboard Frontend Developer** (`dashboard/` — React 18.3, TypeScript 5.6, Vite 5.4 SPA) |
+| 1 | **Ahmed Soliman Ahmed Ashmawy** | `23013413` | NT | **Cloud & DevOps Engineer** |
+| 2 | Ahmed Shaaban Tantawy Hafez | `23018238` | NT | Backend Developer |
+| 3 | Gamal Abdel Nasser Thabit Abdelgawad | `23016039` | NT | Backend Developer |
+| 4 | Adham Tarek Ahmed Mohamed Hommam | `23014791` | NT | Security Specialist |
+| 5 | Abdelrahman Ahmed Bahy Mahmoud | `23017308` | CS | Flutter Developer |
+| 6 | Osama Abdulhamid Mahmoud Khedr | `23013378` | IS | Security Specialist |
+| 7 | Omar Adel Ahmed Dawood | `23011622` | IS | Flutter Developer |
+| 8 | Omar Mohamed El-Nahhas Omar | `23017749` | IS | Frontend Developer |
 
 ```text
 october-university-hospital-booking-graduation-project/

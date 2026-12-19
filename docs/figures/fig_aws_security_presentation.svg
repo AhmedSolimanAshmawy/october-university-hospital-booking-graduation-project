@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" width="1100" height="740" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrSec" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0B3A6B"/>
+    </marker>
+    <filter id="shSec" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0B3A6B" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1100" height="740" fill="#FFFFFF"/>
+
+  <!-- Title Banner -->
+  <rect x="20" y="14" width="1060" height="46" rx="8" fill="#0B3A6B"/>
+  <text x="550" y="43" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700">
+    MAPSS — 4-Layer Defense-in-Depth Security Architecture on AWS
+  </text>
+
+  <!-- LAYER 1: EDGE & TRANSPORT -->
+  <rect x="24" y="80" width="1052" height="136" rx="10" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="2" filter="url(#shSec)"/>
+  <rect x="24" y="80" width="230" height="136" rx="9" fill="#0F5BA7"/>
+  <text x="139" y="132" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">LAYER 1</text>
+  <text x="139" y="158" text-anchor="middle" fill="#DBEAFE" font-size="14" font-weight="600">Edge &amp; Transport</text>
+  <text x="139" y="182" text-anchor="middle" fill="#93C5FD" font-size="11.5">ACM · CloudFront · HTTPS</text>
+
+  <text x="278" y="114" fill="#0B3A6B" font-size="16" font-weight="700">Mandatory TLS 1.3 Encryption &amp; CloudFront Edge Protection</text>
+  <text x="278" y="144" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">AWS ACM (HTTPS / TLS 1.3):</tspan> End-to-end encrypted traffic with HTTP → HTTPS 301 redirect.</text>
+  <text x="278" y="170" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">Security Headers &amp; HSTS:</tspan> Strict-Transport-Security, X-Frame-Options: DENY, nosniff.</text>
+  <text x="278" y="196" fill="#475569" font-size="13">• <tspan font-weight="700">CloudFront Edge Caching:</tspan> Absorbs static dashboard traffic at AWS edge locations globally.</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="550" y1="216" x2="550" y2="240" stroke="#0B3A6B" stroke-width="2.5" marker-end="url(#arrSec)"/>
+
+  <!-- LAYER 2: NETWORK & FIREWALL -->
+  <rect x="24" y="246" width="1052" height="136" rx="10" fill="#FFF7ED" stroke="#F7941D" stroke-width="2" filter="url(#shSec)"/>
+  <rect x="24" y="246" width="230" height="136" rx="9" fill="#F7941D"/>
+  <text x="139" y="298" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">LAYER 2</text>
+  <text x="139" y="324" text-anchor="middle" fill="#FFF7ED" font-size="14" font-weight="600">Network &amp; Firewall</text>
+  <text x="139" y="348" text-anchor="middle" fill="#FFEDD5" font-size="11.5">VPC · SGs · Nginx Limit</text>
+
+  <text x="278" y="280" fill="#9A3412" font-size="16" font-weight="700">VPC Subnet Isolation, Strict Security Groups &amp; Rate Limiting</text>
+  <text x="278" y="310" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">VPC Public / Private Subnets:</tspan> RDS PostgreSQL sits in Private Subnet 10.0.21.0/24 (zero public IP).</text>
+  <text x="278" y="336" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">Chained Security Groups:</tspan> sg-web permits :443 only; sg-rds allows :5432 strictly from sg-web.</text>
+  <text x="278" y="362" fill="#475569" font-size="13">• <tspan font-weight="700">Nginx Rate Limiting:</tspan> Blocks brute-force attacks at 10 req/min on /auth/* and 30 req/s on /api/v1/*.</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="550" y1="382" x2="550" y2="406" stroke="#0B3A6B" stroke-width="2.5" marker-end="url(#arrSec)"/>
+
+  <!-- LAYER 3: APPLICATION & DATA -->
+  <rect x="24" y="412" width="1052" height="136" rx="10" fill="#F0FDF4" stroke="#2F9E44" stroke-width="2" filter="url(#shSec)"/>
+  <rect x="24" y="412" width="230" height="136" rx="9" fill="#2F9E44"/>
+  <text x="139" y="464" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">LAYER 3</text>
+  <text x="139" y="490" text-anchor="middle" fill="#DCFCE7" font-size="14" font-weight="600">Application &amp; Data</text>
+  <text x="139" y="514" text-anchor="middle" fill="#BBF7D0" font-size="11.5">JWT · RBAC · KMS AES-256</text>
+
+  <text x="278" y="446" fill="#166534" font-size="16" font-weight="700">Express Auth Guards, Role-Based Access &amp; Encrypted PostgreSQL</text>
+  <text x="278" y="476" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">JWT + token_version &amp; bcrypt:</tspan> Instant token revocation on logout/reset + salted password hashing.</text>
+  <text x="278" y="502" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">4-Role RBAC (P, R, C, A):</tspan> Strict separation between Patient, Reception, Call Center, and Admin.</text>
+  <text x="278" y="528" fill="#475569" font-size="13">• <tspan font-weight="700">Parameterized SQL (pg) &amp; KMS AES-256:</tspan> Zero SQL injection risk + encrypted RDS disks &amp; S3 backups.</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="550" y1="548" x2="550" y2="572" stroke="#0B3A6B" stroke-width="2.5" marker-end="url(#arrSec)"/>
+
+  <!-- LAYER 4: IDENTITY & MONITORING -->
+  <rect x="24" y="578" width="1052" height="136" rx="10" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="2" filter="url(#shSec)"/>
+  <rect x="24" y="578" width="230" height="136" rx="9" fill="#0B3A6B"/>
+  <text x="139" y="630" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">LAYER 4</text>
+  <text x="139" y="656" text-anchor="middle" fill="#CBD5E1" font-size="14" font-weight="600">Identity &amp; Monitoring</text>
+  <text x="139" y="680" text-anchor="middle" fill="#94A3B8" font-size="11.5">IAM · SSM · CloudWatch</text>
+
+  <text x="278" y="612" fill="#0B3A6B" font-size="16" font-weight="700">IAM Least Privilege, KMS Secrets &amp; Continuous Observability</text>
+  <text x="278" y="642" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">IAM Roles (Zero Hardcoded Keys):</tspan> EC2 instance profile accesses only scoped S3 &amp; SSM resources.</text>
+  <text x="278" y="668" fill="#1E293B" font-size="13.5">• <tspan font-weight="700">SSM Parameter Store:</tspan> Database passwords and JWT secrets encrypted at rest with AWS KMS.</text>
+  <text x="278" y="694" fill="#475569" font-size="13">• <tspan font-weight="700">CloudWatch Logs &amp; Daily RDS Snapshots:</tspan> Real-time CPU/health alarms + automated PITR recovery.</text>
+</svg>
