@@ -1,0 +1,188 @@
+# ==============================================================================
+# MAPSS Monorepo CI/CD Quality Gate & Infrastructure Validation Pipeline
+# Triggers: Push & Pull Request targeting `develop` or `main`
+# Modules: infra/, backend/ (Node 20 Express JS), dashboard/ (React 18 TS), mobile/ (Flutter)
+# ==============================================================================
+
+name: MAPSS Monorepo CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # 1. Infrastructure & Configuration Syntax Gate
+  # ----------------------------------------------------------------------------
+  infra-validate:
+    name: Infrastructure & Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Monorepo
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose Configuration
+        run: |
+          if [ -f "infra/docker-compose.prod.yml" ]; then
+            POSTGRES_PASSWORD=ci_placeholder_secret docker compose -f infra/docker-compose.prod.yml config -q
+            echo "docker-compose.prod.yml syntax OK"
+          fi
+
+      - name: Validate Nginx Configuration Syntax
+        run: |
+          if [ -f "infra/nginx/nginx.conf" ]; then
+            docker run --rm -v "${{ github.workspace }}/infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t
+          fi
+
+      - name: Lint Backup Shell Script
+        run: |
+          if [ -f "infra/scripts/backup-postgres-s3.sh" ]; then
+            bash -n infra/scripts/backup-postgres-s3.sh
+            echo "backup-postgres-s3.sh syntax OK"
+          fi
+
+  # ----------------------------------------------------------------------------
+  # 2. Backend REST API (Node.js 20 LTS + Express.js + PostgreSQL)
+  # ----------------------------------------------------------------------------
+  backend-ci:
+    name: Backend API Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Monorepo
+        uses: actions/checkout@v4
+
+      - name: Check if Backend Package Exists
+        id: check_backend
+        run: |
+          if [ -f "backend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js 20 LTS
+        if: steps.check_backend.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Dependencies & Run Tests
+        if: steps.check_backend.outputs.exists == 'true'
+        working-directory: backend
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm test --if-present
+
+  # ----------------------------------------------------------------------------
+  # 3. Staff Web Dashboard (React 18 + TypeScript 5.6 + Vite 5.4)
+  # ----------------------------------------------------------------------------
+  dashboard-ci:
+    name: Web Dashboard Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Monorepo
+        uses: actions/checkout@v4
+
+      - name: Check if Dashboard Package Exists
+        id: check_dashboard
+        run: |
+          if [ -f "dashboard/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js 20 LTS
+        if: steps.check_dashboard.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Typecheck, Vitest & Production Vite Build
+        if: steps.check_dashboard.outputs.exists == 'true'
+        working-directory: dashboard
+        env:
+          VITE_USE_MOCK: "false"
+          VITE_API_BASE_URL: "/api/v1"
+        run: |
+          npm ci
+          npm run lint --if-present
+          npx tsc --noEmit
+          npm test -- --run
+          npm run build
+
+  # ----------------------------------------------------------------------------
+  # 4. Patient Mobile App (Flutter SDK ^3.12.2 + flutter_bloc + Dio)
+  # ----------------------------------------------------------------------------
+  mobile-ci:
+    name: Flutter Mobile Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Monorepo
+        uses: actions/checkout@v4
+
+      - name: Check if Flutter Project Exists
+        id: check_mobile
+        run: |
+          if [ -f "mobile/pubspec.yaml" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Flutter SDK
+        if: steps.check_mobile.outputs.exists == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: "stable"
+
+      - name: Analyze & Run Flutter Unit Tests
+        if: steps.check_mobile.outputs.exists == 'true'
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  # ----------------------------------------------------------------------------
+  # 5. Production Container Build & Health Verification (main branch only)
+  # ----------------------------------------------------------------------------
+  deploy-verify:
+    name: Production Image Build & Health Gate
+    needs: [infra-validate, backend-ci, dashboard-ci, mobile-ci]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Monorepo
+        uses: actions/checkout@v4
+
+      - name: Build Backend Docker Image (when backend/package.json exists)
+        run: |
+          if [ -f "backend/package.json" ]; then
+            docker build -f infra/docker/backend.Dockerfile -t mapss-api:${{ github.sha }} .
+          else
+            echo "Skipping backend image build: backend/package.json pending merge."
+          fi
+
+      - name: Build Dashboard Docker Image (when dashboard/package.json exists)
+        run: |
+          if [ -f "dashboard/package.json" ]; then
+            docker build -f infra/docker/dashboard.Dockerfile \
+              --build-arg VITE_USE_MOCK=false \
+              --build-arg VITE_API_BASE_URL=https://api.mapss-o6u.org/api/v1 \
+              -t mapss-dashboard:${{ github.sha }} .
+          else
+            echo "Skipping dashboard image build: dashboard/package.json pending merge."
+          fi

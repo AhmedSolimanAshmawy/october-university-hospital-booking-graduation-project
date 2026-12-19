@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrB" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0F5BA7"/>
+    </marker>
+    <marker id="arrN" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0B3A6B"/>
+    </marker>
+    <marker id="arrG" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#2F9E44"/>
+    </marker>
+    <marker id="arrO" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#F7941D"/>
+    </marker>
+    <filter id="sh2" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0B3A6B" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="620" fill="#FFFFFF"/>
+
+  <!-- Title Banner -->
+  <rect x="20" y="14" width="1060" height="44" rx="8" fill="#0B3A6B"/>
+  <text x="550" y="42" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">
+    Figure 2: Lean Staging / Single-Node Docker Compose &amp; Nginx Reverse Proxy Topology
+  </text>
+
+  <!-- LEFT: EXTERNAL CLIENTS -->
+  <rect x="20" y="130" width="175" height="92" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.8" filter="url(#sh2)"/>
+  <text x="107.5" y="158" text-anchor="middle" fill="#0B3A6B" font-size="13" font-weight="700">Staff Web Browser</text>
+  <text x="107.5" y="178" text-anchor="middle" fill="#475569" font-size="11">React 18 + Vite SPA</text>
+  <text x="107.5" y="196" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="600">HTTPS :443 (/ &amp; /api/v1)</text>
+
+  <rect x="20" y="264" width="175" height="92" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.8" filter="url(#sh2)"/>
+  <text x="107.5" y="292" text-anchor="middle" fill="#0B3A6B" font-size="13" font-weight="700">Flutter Patient App</text>
+  <text x="107.5" y="312" text-anchor="middle" fill="#475569" font-size="11">22 Screens | Dio Client</text>
+  <text x="107.5" y="330" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="600">HTTPS :443 (/api/v1/*)</text>
+
+  <rect x="20" y="398" width="175" height="84" rx="8" fill="#F8FAFC" stroke="#2F9E44" stroke-width="1.6" filter="url(#sh2)"/>
+  <text x="107.5" y="426" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">Health &amp; CI Monitor</text>
+  <text x="107.5" y="445" text-anchor="middle" fill="#475569" font-size="10.5">GET /api/v1/health</text>
+  <text x="107.5" y="463" text-anchor="middle" fill="#2F9E44" font-size="10.5" font-weight="600">GET /nginx-health</text>
+
+  <!-- Client Arrows to Gateway -->
+  <path d="M 195 176 L 235 176 L 235 280 L 266 280" fill="none" stroke="#0F5BA7" stroke-width="1.8" marker-end="url(#arrB)"/>
+  <line x1="195" y1="310" x2="266" y2="310" stroke="#0F5BA7" stroke-width="2" marker-end="url(#arrB)"/>
+  <path d="M 195 440 L 235 440 L 235 340 L 266 340" fill="none" stroke="#2F9E44" stroke-width="1.8" marker-end="url(#arrG)"/>
+
+  <!-- DOCKER HOST CONTAINER -->
+  <rect x="248" y="76" width="600" height="522" rx="10" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="2.2"/>
+  <rect x="248" y="76" width="600" height="32" rx="8" fill="#0B3A6B"/>
+  <text x="548" y="97" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">
+    EC2 / Linux Host — Docker Compose (infra/docker-compose.prod.yml)
+  </text>
+
+  <!-- Edge Network Zone -->
+  <rect x="264" y="122" width="262" height="456" rx="8" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="395" y="142" text-anchor="middle" fill="#0F5BA7" font-size="11.5" font-weight="700">Network: mapss_edge_net (Public Ports)</text>
+
+  <!-- Nginx Gateway Container -->
+  <rect x="276" y="158" width="238" height="350" rx="8" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1.8" filter="url(#sh2)"/>
+  <rect x="276" y="158" width="238" height="34" rx="7" fill="#0F5BA7"/>
+  <text x="395" y="179" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">mapss_gateway (nginx:1.27-alpine)</text>
+  <text x="395" y="210" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">Exposed Ports: 80 / 443 | Gzip Level 6</text>
+
+  <!-- Gateway Routing Blocks -->
+  <rect x="290" y="224" width="210" height="58" rx="5" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.2"/>
+  <text x="395" y="242" text-anchor="middle" fill="#166534" font-size="11" font-weight="700">Static SPA: / &amp; /assets/</text>
+  <text x="395" y="258" text-anchor="middle" fill="#475569" font-size="10">Serves /usr/share/nginx/html (dist/)</text>
+  <text x="395" y="273" text-anchor="middle" fill="#475569" font-size="10">try_files $uri /index.html | 1y Cache</text>
+
+  <rect x="290" y="294" width="210" height="62" rx="5" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.2"/>
+  <text x="395" y="312" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="700">Auth Guard: /api/v1/auth/</text>
+  <text x="395" y="328" text-anchor="middle" fill="#475569" font-size="10">limit_req zone=auth_limit: 10 req/min</text>
+  <text x="395" y="344" text-anchor="middle" fill="#B45309" font-size="10" font-weight="600">burst=5 nodelay | Returns 429</text>
+
+  <rect x="290" y="368" width="210" height="62" rx="5" fill="#EFF6FF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="395" y="386" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">API Proxy: /api/v1/*</text>
+  <text x="395" y="402" text-anchor="middle" fill="#475569" font-size="10">limit_req zone=api_limit: 30 req/s (burst 50)</text>
+  <text x="395" y="418" text-anchor="middle" fill="#0F5BA7" font-size="10" font-weight="600">Upstream: http://mapss_api:3000</text>
+
+  <rect x="290" y="442" width="210" height="52" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="395" y="460" text-anchor="middle" fill="#1E293B" font-size="10.5" font-weight="700">Security Headers Enforced</text>
+  <text x="395" y="476" text-anchor="middle" fill="#475569" font-size="9.5">HSTS, X-Frame-Options: DENY, nosniff</text>
+  <text x="395" y="489" text-anchor="middle" fill="#475569" font-size="9.5">X-Real-IP &amp; X-Forwarded-Proto</text>
+
+  <!-- Internal Backend Network Zone -->
+  <rect x="542" y="122" width="290" height="456" rx="8" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="687" y="142" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="700">Network: mapss_backend_net (internal: true)</text>
+
+  <!-- mapss_api Container -->
+  <rect x="558" y="158" width="258" height="156" rx="8" fill="#FFFFFF" stroke="#2F9E44" stroke-width="1.8" filter="url(#sh2)"/>
+  <rect x="558" y="158" width="258" height="32" rx="7" fill="#2F9E44"/>
+  <text x="687" y="179" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">mapss_api (node:20-alpine)</text>
+  <text x="687" y="208" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="600">Express.js (JS) | Port 3000 (Internal)</text>
+  <text x="687" y="226" text-anchor="middle" fill="#475569" font-size="10">Non-Root USER node | TZ=Africa/Cairo</text>
+  <text x="687" y="244" text-anchor="middle" fill="#475569" font-size="10">60 Endpoints | JWT + RBAC + pg.Pool(20)</text>
+  <rect x="572" y="256" width="230" height="44" rx="5" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1"/>
+  <text x="687" y="274" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="700">HEALTHCHECK: GET /api/v1/health</text>
+  <text x="687" y="290" text-anchor="middle" fill="#475569" font-size="9.5">Jobs: noShow.job.js + WhatsApp Worker</text>
+
+  <!-- mapss_migrate One-Shot -->
+  <rect x="558" y="330" width="258" height="58" rx="7" fill="#EFF6FF" stroke="#0F5BA7" stroke-width="1.4" stroke-dasharray="4,2"/>
+  <text x="687" y="352" text-anchor="middle" fill="#0B3A6B" font-size="11.5" font-weight="700">mapss_migrate (One-Shot Init)</text>
+  <text x="687" y="370" text-anchor="middle" fill="#475569" font-size="10">Runs node src/config/migrate.js before API start</text>
+
+  <!-- mapss_postgres Container -->
+  <rect x="558" y="406" width="258" height="156" rx="8" fill="#FFFFFF" stroke="#0B3A6B" stroke-width="1.8" filter="url(#sh2)"/>
+  <rect x="558" y="406" width="258" height="32" rx="7" fill="#0B3A6B"/>
+  <text x="687" y="427" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="700">mapss_postgres (postgres:16-alpine)</text>
+  <text x="687" y="456" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="600">Port 5432 (Zero Host Exposure)</text>
+  <text x="687" y="474" fill="#475569" font-size="10" text-anchor="middle">12 Tables | Partial Unique Booking Index</text>
+  <text x="687" y="492" text-anchor="middle" fill="#2F9E44" font-size="10.5" font-weight="600">Healthcheck: pg_isready -U mapss_admin</text>
+  <rect x="572" y="504" width="230" height="44" rx="5" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.2"/>
+  <text x="687" y="522" text-anchor="middle" fill="#9A3412" font-size="10.5" font-weight="700">Volume: mapss_pgdata</text>
+  <text x="687" y="538" text-anchor="middle" fill="#475569" font-size="9.5">/var/lib/postgresql/data (Persistent)</text>
+
+  <!-- Internal Arrows -->
+  <path d="M 500 398 L 528 398 L 528 230 L 552 230" fill="none" stroke="#0F5BA7" stroke-width="2" marker-end="url(#arrB)"/>
+  <line x1="687" y1="406" x2="687" y2="392" stroke="#0B3A6B" stroke-width="1.6" marker-end="url(#arrN)"/>
+  <line x1="687" y1="330" x2="687" y2="319" stroke="#2F9E44" stroke-width="1.6" marker-end="url(#arrG)"/>
+  <path d="M 580 314 L 580 400" fill="none" stroke="#0B3A6B" stroke-width="1.8" marker-end="url(#arrN)"/>
+
+  <!-- RIGHT: BACKUP & EXTERNAL EGRESS -->
+  <rect x="870" y="158" width="210" height="122" rx="8" fill="#F8FAFC" stroke="#F7941D" stroke-width="1.6" filter="url(#sh2)"/>
+  <rect x="870" y="158" width="210" height="30" rx="7" fill="#F7941D"/>
+  <text x="975" y="178" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Meta WhatsApp Cloud API</text>
+  <text x="975" y="208" text-anchor="middle" fill="#1E293B" font-size="10.5" font-weight="600">Async Notification Worker</text>
+  <text x="975" y="226" text-anchor="middle" fill="#475569" font-size="10">Booking Confirmations &amp;</text>
+  <text x="975" y="242" text-anchor="middle" fill="#475569" font-size="10">24h Appointment Reminders</text>
+  <text x="975" y="262" text-anchor="middle" fill="#B45309" font-size="10" font-weight="600">Retried via POST /notifications/:id/retry</text>
+
+  <rect x="870" y="330" width="210" height="92" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.6" filter="url(#sh2)"/>
+  <text x="975" y="356" text-anchor="middle" fill="#0B3A6B" font-size="12" font-weight="700">backup-postgres-s3.sh</text>
+  <text x="975" y="375" text-anchor="middle" fill="#475569" font-size="10">Daily Cron (02:00 Africa/Cairo)</text>
+  <text x="975" y="393" text-anchor="middle" fill="#475569" font-size="10">pg_dump -Fc + SHA-256 Checksum</text>
+  <text x="975" y="410" text-anchor="middle" fill="#0F5BA7" font-size="10" font-weight="600">3-Day Local EBS Cleanup</text>
+
+  <rect x="870" y="454" width="210" height="108" rx="8" fill="#EFF6FF" stroke="#0B3A6B" stroke-width="1.8" filter="url(#sh2)"/>
+  <rect x="870" y="454" width="210" height="30" rx="7" fill="#0B3A6B"/>
+  <text x="975" y="474" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Amazon S3 Backup Vault</text>
+  <text x="975" y="502" text-anchor="middle" fill="#1E293B" font-size="10.5" font-weight="600">s3://mapss-o6u-db-backups/daily/</text>
+  <text x="975" y="520" text-anchor="middle" fill="#2F9E44" font-size="10" font-weight="600">SSE-S3 AES-256 Encrypted</text>
+  <text x="975" y="538" text-anchor="middle" fill="#475569" font-size="10">30-Day Lifecycle Expiration</text>
+
+  <!-- Right Arrows -->
+  <line x1="816" y1="218" x2="864" y2="218" stroke="#F7941D" stroke-width="1.8" marker-end="url(#arrO)"/>
+  <path d="M 816 480 L 856 480 L 856 376 L 864 376" fill="none" stroke="#0B3A6B" stroke-width="1.8" marker-end="url(#arrN)"/>
+  <line x1="975" y1="422" x2="975" y2="448" stroke="#0F5BA7" stroke-width="1.8" marker-end="url(#arrB)"/>
+</svg>

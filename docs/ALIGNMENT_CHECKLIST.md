@@ -40,13 +40,15 @@ This document tracks all API contract, RBAC, and deployment discrepancies identi
 
 | # | Feature | Flutter App Status | Backend v1.0 Status | Integration Decision | Status |
 | :-: | :--- | :--- | :--- | :--- | :-: |
-| 1 | Reschedule Button | Present in patient UI | Staff-only (`R`, `C`, `A`) | Hide for patients in MVP or gate behind feature flag | [ ] |
-| 2 | Live Queue (`/appointments/:id/queue`) | Implemented on Fake repo (5s poll) | Not in 60 MVP endpoints | Coordinate endpoint spec or feature-flag for Term 2 | [ ] |
-| 3 | `Idempotency-Key` & `/by-request/:requestId` | Sent on booking requests | Not in 60 MVP endpoints | Coordinate header & status-check endpoint | [ ] |
-| 4 | Delete Account | UI dialog ready | Not in 60 MVP endpoints | Feature-flag for Term 2 | [ ] |
-| 5 | In-App Notifications | UI screen ready | Admin logs only (`GET /notifications`) | Feature-flag for Term 2 | [ ] |
-| 6 | Registration OTP | 6-digit OTP UI after sign-up | OTP only on `forgot-password` | Confirm whether registration requires OTP in MVP | [ ] |
-| 7 | Token Refresh & Pagination | Marked pending in Flutter Dev 2 | Active in Backend v1.0 | Implement before production release | [ ] |
+| 1 | Shift-Based Booking (`shiftId`) | Aligned to `shiftId` booking via `GET /availability` & `POST /appointments` | Active in Backend v1.0 | Verified in Flutter v1.0 (`39/39` unit tests) | [x] Resolved in Final Flutter v1.0 |
+| 2 | Reschedule Button | Feature-flagged in `lib/core/config.dart` for patients in MVP | Staff-only (`R`, `C`, `A`) | Hidden for patients in MVP; gated for Term 2 | [x] Resolved in Final Flutter v1.0 |
+| 3 | Live Queue (`/appointments/:id/queue`) | Feature-flagged in `lib/core/config.dart` (Fake repo 5s poll) | Not in 60 MVP endpoints | Scoped as Term-2 optional endpoint | [ ] Term-2 Optional |
+| 4 | Lost-Reply Check (`GET /appointments/me`) | Falls back to `GET /appointments/me` on timeout/5xx | Active in Backend v1.0 | Verified in Final Flutter v1.0 | [x] Resolved in Final Flutter v1.0 |
+| 5 | Delete Account | Feature-flagged in `lib/core/config.dart` | Not in 60 MVP endpoints | Disabled for MVP; gated for Term 2 | [x] Resolved in Final Flutter v1.0 |
+| 6 | In-App Notifications | Feature-flagged in `lib/core/config.dart` | Admin logs only (`GET /notifications`) | Disabled for MVP; gated for Term 2 | [x] Resolved in Final Flutter v1.0 |
+| 7 | Registration OTP Removal | Registration OTP screen removed in MVP (`201 Created` -> Home) | OTP only on `forgot-password` | Aligned with Backend v1.0 | [x] Resolved in Final Flutter v1.0 |
+| 8 | Token Refresh (`POST /auth/refresh`) | Implemented in `Dio` interceptor (`39/39` unit tests passing) | Active (`accessToken` + `refreshToken`) | Verified in Final Flutter v1.0 | [x] Resolved in Final Flutter v1.0 |
+| 9 | Pagination, FCM & Live E2E (`USE_FAKE_API=false`) | Pending live integration verification | Active pagination on list endpoints | Complete Pagination, optional FCM (Term 2), and live E2E testing with `USE_FAKE_API=false` | [ ] |
 
 ---
 

@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="1100" height="780" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrowBlue" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0F5BA7"/>
+    </marker>
+    <marker id="arrowNavy" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0B3A6B"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#F7941D"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#2F9E44"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0B3A6B" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1100" height="780" fill="#FFFFFF"/>
+
+  <!-- Header Banner -->
+  <rect x="20" y="14" width="1060" height="44" rx="8" fill="#0B3A6B"/>
+  <text x="550" y="42" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">
+    Figure 1: Target AWS Production Multi-AZ Cloud Architecture — MAPSS (VPC 10.0.0.0/16)
+  </text>
+
+  <!-- ROW 1: CLIENTS & EDGE TIER -->
+  <!-- Flutter Client -->
+  <rect x="20" y="74" width="165" height="66" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="102.5" y="98" text-anchor="middle" fill="#0B3A6B" font-size="13" font-weight="700">Flutter Mobile App</text>
+  <text x="102.5" y="116" text-anchor="middle" fill="#475569" font-size="11">22 Screens | Dio HTTPS</text>
+  <text x="102.5" y="131" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="600">Patients (Android/iOS)</text>
+
+  <!-- Web Dashboard Client -->
+  <rect x="200" y="74" width="175" height="66" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="287.5" y="98" text-anchor="middle" fill="#0B3A6B" font-size="13" font-weight="700">Staff Web Dashboard</text>
+  <text x="287.5" y="116" text-anchor="middle" fill="#475569" font-size="11">React 18 + TypeScript SPA</text>
+  <text x="287.5" y="131" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="600">Reception / Call Center / Admin</text>
+
+  <!-- Edge Tier Box -->
+  <rect x="405" y="74" width="385" height="66" rx="8" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="597.5" y="94" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">AWS Global Edge &amp; TLS Termination Tier</text>
+  <rect x="419" y="103" width="102" height="28" rx="5" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="470" y="121" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="600">Route 53 DNS</text>
+  <rect x="531" y="103" width="104" height="28" rx="5" fill="#FFFFFF" stroke="#2F9E44" stroke-width="1.2"/>
+  <text x="583" y="121" text-anchor="middle" fill="#2F9E44" font-size="11" font-weight="600">ACM TLS 1.3</text>
+  <rect x="645" y="103" width="132" height="28" rx="5" fill="#FFFFFF" stroke="#F7941D" stroke-width="1.2"/>
+  <text x="711" y="121" text-anchor="middle" fill="#B45309" font-size="11" font-weight="600">CloudFront + S3 dist/</text>
+
+  <!-- Arrows from Clients to Edge -->
+  <path d="M 102 140 L 102 152 L 390 152 L 390 122 L 399 122" fill="none" stroke="#0F5BA7" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  <line x1="375" y1="98" x2="399" y2="98" stroke="#0F5BA7" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- MAIN VPC BOUNDARY -->
+  <rect x="20" y="164" width="770" height="598" rx="10" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="2.2"/>
+  <rect x="20" y="164" width="770" height="32" rx="8" fill="#0B3A6B"/>
+  <text x="38" y="185" text-anchor="start" fill="#FFFFFF" font-size="12.5" font-weight="700">
+    AWS VPC 10.0.0.0/16 (eu-central-1 / 2 AZs, 6 Subnets)
+  </text>
+
+  <!-- AZ-A Column -->
+  <rect x="36" y="206" width="360" height="542" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="216" y="226" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">Availability Zone A</text>
+
+  <!-- AZ-B Column -->
+  <rect x="414" y="206" width="360" height="542" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="594" y="226" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">Availability Zone B</text>
+
+  <!-- PUBLIC SUBNETS -->
+  <rect x="50" y="238" width="332" height="106" rx="7" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.5"/>
+  <text x="64" y="256" text-anchor="start" fill="#0F5BA7" font-size="11" font-weight="700">Public Subnet A (10.0.1.0/24 — 251 IPs)</text>
+
+  <rect x="428" y="238" width="332" height="106" rx="7" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.5"/>
+  <text x="442" y="256" text-anchor="start" fill="#0F5BA7" font-size="11" font-weight="700">Public Subnet B (10.0.2.0/24 — 251 IPs)</text>
+
+  <!-- Shared Multi-AZ ALB Span -->
+  <rect x="66" y="266" width="465" height="66" rx="6" fill="#0F5BA7" filter="url(#shadow)"/>
+  <text x="298.5" y="290" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Multi-AZ Application Load Balancer (HTTPS :443 -&gt; :3000)</text>
+  <text x="298.5" y="308" text-anchor="middle" fill="#DBEAFE" font-size="11">SG: sg-alb (Inbound 443 Only) | Health Check: GET /api/v1/health</text>
+  <text x="298.5" y="323" text-anchor="middle" fill="#FED7AA" font-size="10.5" font-weight="600">Routes api.mapss-o6u.org/api/v1/* across AZ-A &amp; AZ-B targets</text>
+
+  <!-- NAT Gateway Box in Public Subnet B -->
+  <rect x="546" y="266" width="198" height="66" rx="6" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.5"/>
+  <text x="645" y="290" text-anchor="middle" fill="#9A3412" font-size="12" font-weight="700">NAT Gateway</text>
+  <text x="645" y="307" text-anchor="middle" fill="#475569" font-size="10.5">Outbound HTTPS Only</text>
+  <text x="645" y="322" text-anchor="middle" fill="#B45309" font-size="10.5" font-weight="600">WhatsApp API &amp; Updates</text>
+
+  <!-- Arrow from Edge to ALB (routed cleanly at x=362 through empty corridor) -->
+  <path d="M 560 140 L 560 154 L 362 154 L 362 260" fill="none" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrowNavy)"/>
+
+  <!-- PRIVATE APP SUBNETS -->
+  <rect x="50" y="366" width="332" height="174" rx="7" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.5"/>
+  <text x="64" y="384" text-anchor="start" fill="#166534" font-size="11" font-weight="700">Private App Subnet A (10.0.11.0/24 — 251 IPs)</text>
+
+  <rect x="66" y="394" width="300" height="134" rx="6" fill="#FFFFFF" stroke="#2F9E44" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="216" y="415" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">EC2 ASG Instance A (t4g.small)</text>
+  <text x="216" y="432" text-anchor="middle" fill="#475569" font-size="10.5">2 vCPU ARM64 | 2 GB RAM | sg-api (:3000 from sg-alb)</text>
+  <rect x="80" y="442" width="272" height="44" rx="5" fill="#EFF6FF" stroke="#0F5BA7" stroke-width="1"/>
+  <text x="216" y="460" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">Docker: Node.js 20 + Express.js (/api/v1)</text>
+  <text x="216" y="476" text-anchor="middle" fill="#475569" font-size="10">60 Endpoints | pg.Pool (max=20) | JWT + RBAC</text>
+  <rect x="80" y="493" width="272" height="26" rx="4" fill="#FFF7ED" stroke="#F7941D" stroke-width="1"/>
+  <text x="216" y="510" text-anchor="middle" fill="#9A3412" font-size="10.5" font-weight="600">Jobs: noShow.job.js + Async WhatsApp Worker</text>
+
+  <rect x="428" y="366" width="332" height="174" rx="7" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.5"/>
+  <text x="442" y="384" text-anchor="start" fill="#166534" font-size="11" font-weight="700">Private App Subnet B (10.0.12.0/24 — 251 IPs)</text>
+
+  <rect x="444" y="394" width="300" height="134" rx="6" fill="#FFFFFF" stroke="#2F9E44" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="594" y="415" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">EC2 ASG Instance B (t4g.small)</text>
+  <text x="594" y="432" text-anchor="middle" fill="#475569" font-size="10.5">2 vCPU ARM64 | 2 GB RAM | sg-api (:3000 from sg-alb)</text>
+  <rect x="458" y="442" width="272" height="44" rx="5" fill="#EFF6FF" stroke="#0F5BA7" stroke-width="1"/>
+  <text x="594" y="460" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">Docker: Node.js 20 + Express.js (/api/v1)</text>
+  <text x="594" y="476" text-anchor="middle" fill="#475569" font-size="10">60 Endpoints | pg.Pool (max=20) | Non-Root User</text>
+  <rect x="458" y="493" width="272" height="26" rx="4" fill="#ECFDF5" stroke="#2F9E44" stroke-width="1"/>
+  <text x="594" y="510" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="600">Zero-Downtime Rolling Target | TZ=Africa/Cairo</text>
+
+  <!-- Arrows ALB -> App Instances (clear of left-aligned subnet labels) -->
+  <line x1="336" y1="332" x2="336" y2="388" stroke="#0F5BA7" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <path d="M 480 332 L 480 354 L 722 354 L 722 388" fill="none" stroke="#0F5BA7" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- ISOLATED DATA SUBNETS -->
+  <rect x="50" y="564" width="332" height="170" rx="7" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.5"/>
+  <text x="64" y="582" text-anchor="start" fill="#9A3412" font-size="11" font-weight="700">Isolated Data Subnet A (10.0.21.0/24 — No IGW)</text>
+
+  <rect x="66" y="592" width="300" height="130" rx="6" fill="#FFFFFF" stroke="#0B3A6B" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="216" y="614" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">Amazon RDS PostgreSQL 16 (Primary)</text>
+  <text x="216" y="632" text-anchor="middle" fill="#475569" font-size="10.5">db.t4g.micro | 20 GB gp3 (3,000 IOPS)</text>
+  <text x="216" y="650" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="600">SG: sg-rds (:5432 from sg-api only)</text>
+  <rect x="80" y="662" width="272" height="48" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="216" y="680" text-anchor="middle" fill="#1E293B" font-size="10.5" font-weight="600">12 Tables | Partial Unique Booking Index</text>
+  <text x="216" y="698" text-anchor="middle" fill="#475569" font-size="10">KMS AES-256 Encrypted | Automated PITR</text>
+
+  <rect x="428" y="564" width="332" height="170" rx="7" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.5"/>
+  <text x="442" y="582" text-anchor="start" fill="#9A3412" font-size="11" font-weight="700">Isolated Data Subnet B (10.0.22.0/24 — No IGW)</text>
+
+  <rect x="444" y="592" width="300" height="130" rx="6" fill="#FFFFFF" stroke="#0B3A6B" stroke-width="1.6" stroke-dasharray="5,3" filter="url(#shadow)"/>
+  <text x="594" y="614" text-anchor="middle" fill="#0B3A6B" font-size="12.5" font-weight="700">Amazon RDS PostgreSQL 16 (Standby)</text>
+  <text x="594" y="632" text-anchor="middle" fill="#475569" font-size="10.5">Synchronous Multi-AZ Replication</text>
+  <text x="594" y="650" text-anchor="middle" fill="#2F9E44" font-size="10.5" font-weight="600">RPO = 0s | Auto-Failover RTO: 60–120s</text>
+  <rect x="458" y="662" width="272" height="48" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="594" y="680" text-anchor="middle" fill="#1E293B" font-size="10.5" font-weight="600">Hot Standby Mirror (20 GB gp3)</text>
+  <text x="594" y="698" text-anchor="middle" fill="#475569" font-size="10">Zero Application Reconfiguration on Failover</text>
+
+  <!-- App to RDS Primary Arrows (routed cleanly at x=336 & x=354) -->
+  <line x1="336" y1="528" x2="336" y2="586" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrowNavy)"/>
+  <path d="M 594 528 L 594 552 L 354 552 L 354 586" fill="none" stroke="#0B3A6B" stroke-width="1.8" marker-end="url(#arrowNavy)"/>
+
+  <!-- Sync Replication Arrow -->
+  <line x1="366" y1="656" x2="438" y2="656" stroke="#F7941D" stroke-width="2.4" marker-end="url(#arrowOrange)"/>
+  <rect x="373" y="632" width="64" height="18" rx="3" fill="#FFF7ED" stroke="#F7941D" stroke-width="1"/>
+  <text x="405" y="644" text-anchor="middle" fill="#9A3412" font-size="9.5" font-weight="700">Sync Mirror</text>
+
+  <!-- RIGHT SIDEBAR: SUPPORTING AWS SERVICES -->
+  <!-- S3 Backups -->
+  <rect x="812" y="74" width="268" height="146" rx="8" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="812" y="74" width="268" height="30" rx="7" fill="#0B3A6B"/>
+  <text x="946" y="94" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">Amazon S3 (Storage &amp; Backups)</text>
+  <text x="826" y="124" fill="#1E293B" font-size="11" font-weight="600">• Daily pg_dump -Fc Backups</text>
+  <text x="826" y="143" fill="#475569" font-size="10.5">  s3://mapss-o6u-db-backups/daily/</text>
+  <text x="826" y="163" fill="#1E293B" font-size="11" font-weight="600">• AES-256 SSE + SHA-256 Checksum</text>
+  <text x="826" y="183" fill="#475569" font-size="10.5">• 30-Day Lifecycle Retention</text>
+  <text x="826" y="203" fill="#0F5BA7" font-size="10.5" font-weight="600">• Static Dashboard Origin (dist/)</text>
+
+  <!-- IAM & SSM -->
+  <rect x="812" y="236" width="268" height="150" rx="8" fill="#F8FAFC" stroke="#2F9E44" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="812" y="236" width="268" height="30" rx="7" fill="#2F9E44"/>
+  <text x="946" y="256" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">IAM &amp; SSM Parameter Store</text>
+  <text x="826" y="286" fill="#1E293B" font-size="11" font-weight="600">• Least-Privilege EC2 IAM Role</text>
+  <text x="826" y="305" fill="#475569" font-size="10.5">  Scoped S3 PutObject &amp; SSM Read</text>
+  <text x="826" y="325" fill="#1E293B" font-size="11" font-weight="600">• KMS SecureString Parameters</text>
+  <text x="826" y="344" fill="#475569" font-size="10.5">  JWT Secrets, DB URL, Meta API Key</text>
+  <text x="826" y="366" fill="#166534" font-size="10.5" font-weight="600">• Zero Secrets in Git or Images</text>
+
+  <!-- CloudWatch -->
+  <rect x="812" y="402" width="268" height="154" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="812" y="402" width="268" height="30" rx="7" fill="#0F5BA7"/>
+  <text x="946" y="422" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">CloudWatch Observability</text>
+  <text x="826" y="452" fill="#1E293B" font-size="11" font-weight="600">• Centralized Express &amp; Nginx Logs</text>
+  <text x="826" y="471" fill="#475569" font-size="10.5">  30-Day Retention | Audit Streams</text>
+  <text x="826" y="491" fill="#1E293B" font-size="11" font-weight="600">• Composite SLA Alarms (6 Metrics)</text>
+  <text x="826" y="510" fill="#475569" font-size="10.5">  CPU &gt; 75%, 5xx Spike, RDS Storage</text>
+  <text x="826" y="532" fill="#0F5BA7" font-size="10.5" font-weight="600">• Automated SNS Ops Alerts</text>
+
+  <!-- External APIs & CI/CD -->
+  <rect x="812" y="572" width="268" height="190" rx="8" fill="#F8FAFC" stroke="#F7941D" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="812" y="572" width="268" height="30" rx="7" fill="#F7941D"/>
+  <text x="946" y="592" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">External &amp; Delivery Services</text>
+  <text x="826" y="622" fill="#1E293B" font-size="11" font-weight="600">• Meta WhatsApp Cloud API</text>
+  <text x="826" y="641" fill="#475569" font-size="10.5">  Outbound via NAT Gateway HTTPS</text>
+  <text x="826" y="661" fill="#475569" font-size="10.5">  Booking Confirmations &amp; Reminders</text>
+  <text x="826" y="685" fill="#1E293B" font-size="11" font-weight="600">• GitHub Actions + Amazon ECR</text>
+  <text x="826" y="704" fill="#475569" font-size="10.5">  CI Quality Gates &amp; Image Registry</text>
+  <text x="826" y="724" fill="#B45309" font-size="10.5" font-weight="600">• Composite Target SLA: 99.94%</text>
+  <text x="826" y="742" fill="#475569" font-size="10">  Unit Cost: $0.00288 / appointment</text>
+
+  <!-- Connecting Clean Horizontal Dashed Lines from VPC to Sidebar Cards -->
+  <line x1="790" y1="206" x2="808" y2="206" stroke="#0B3A6B" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowNavy)"/>
+  <line x1="790" y1="310" x2="808" y2="310" stroke="#2F9E44" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowGreen)"/>
+  <line x1="790" y1="478" x2="808" y2="478" stroke="#0F5BA7" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowBlue)"/>
+  <line x1="790" y1="666" x2="808" y2="666" stroke="#F7941D" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowOrange)"/>
+</svg>

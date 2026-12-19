@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrS1" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0B3A6B"/>
+    </marker>
+    <filter id="sh4" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0B3A6B" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="600" fill="#FFFFFF"/>
+
+  <!-- Title Banner -->
+  <rect x="20" y="14" width="1060" height="44" rx="8" fill="#0B3A6B"/>
+  <text x="550" y="42" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">
+    Figure 4: Defense-in-Depth Cloud Security &amp; Network Isolation Chain (5 Layers)
+  </text>
+
+  <!-- 5 STACKED / CHAINED DEFENSE LAYERS -->
+  <!-- Layer 1 -->
+  <rect x="30" y="76" width="1040" height="84" rx="8" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.8" filter="url(#sh4)"/>
+  <rect x="30" y="76" width="195" height="84" rx="7" fill="#0F5BA7"/>
+  <text x="127.5" y="112" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">LAYER 1: EDGE</text>
+  <text x="127.5" y="132" text-anchor="middle" fill="#DBEAFE" font-size="11">Perimeter &amp; Transport</text>
+  <text x="248" y="102" fill="#0B3A6B" font-size="12.5" font-weight="700">TLS 1.3 + HSTS + AWS CloudFront &amp; ACM Edge Protection</text>
+  <text x="248" y="124" fill="#1E293B" font-size="11">• Mandatory HTTPS encryption in transit (TLS 1.2/1.3 via ACM) with HTTP-&gt;HTTPS 301 redirect and HSTS preload.</text>
+  <text x="248" y="143" fill="#475569" font-size="10.5">• Security Headers: X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy, Permissions-Policy.</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="550" y1="160" x2="550" y2="176" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrS1)"/>
+
+  <!-- Layer 2 -->
+  <rect x="30" y="182" width="1040" height="84" rx="8" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.8" filter="url(#sh4)"/>
+  <rect x="30" y="182" width="195" height="84" rx="7" fill="#F7941D"/>
+  <text x="127.5" y="218" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">LAYER 2: GATEWAY</text>
+  <text x="127.5" y="238" text-anchor="middle" fill="#FFF7ED" font-size="11">ALB + Nginx Rate Limit</text>
+  <text x="248" y="208" fill="#9A3412" font-size="12.5" font-weight="700">Public Security Group (sg-alb) &amp; Nginx Brute-Force Mitigation</text>
+  <text x="248" y="230" fill="#1E293B" font-size="11">• sg-alb permits inbound TCP :443 only from 0.0.0.0/0 (zero SSH :22, zero :3000, zero :5432 exposure).</text>
+  <text x="248" y="249" fill="#475569" font-size="10.5">• Nginx rate limiting: 10 req/min (burst 5) on /api/v1/auth/* and 30 req/s (burst 50) on /api/v1/* (HTTP 429).</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="550" y1="266" x2="550" y2="282" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrS1)"/>
+
+  <!-- Layer 3 -->
+  <rect x="30" y="288" width="1040" height="84" rx="8" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.8" filter="url(#sh4)"/>
+  <rect x="30" y="288" width="195" height="84" rx="7" fill="#2F9E44"/>
+  <text x="127.5" y="324" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">LAYER 3: COMPUTE</text>
+  <text x="127.5" y="344" text-anchor="middle" fill="#DCFCE7" font-size="11">Private App + App Auth</text>
+  <text x="248" y="314" fill="#166534" font-size="12.5" font-weight="700">Private App SG (sg-api), Non-Root Container &amp; Express RBAC</text>
+  <text x="248" y="336" fill="#1E293B" font-size="11">• sg-api accepts TCP :3000 strictly from sg-alb; containers run as unprivileged USER node in Private Subnets.</text>
+  <text x="248" y="355" fill="#475569" font-size="10.5">• Application guards: JWT Bearer + token_version revocation, bcrypt password hashing, and 4-role RBAC (P, R, C, A).</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="550" y1="372" x2="550" y2="388" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrS1)"/>
+
+  <!-- Layer 4 -->
+  <rect x="30" y="394" width="1040" height="84" rx="8" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="1.8" filter="url(#sh4)"/>
+  <rect x="30" y="394" width="195" height="84" rx="7" fill="#0B3A6B"/>
+  <text x="127.5" y="430" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">LAYER 4: DATA</text>
+  <text x="127.5" y="450" text-anchor="middle" fill="#CBD5E1" font-size="11">Isolated DB + Encryption</text>
+  <text x="248" y="420" fill="#0B3A6B" font-size="12.5" font-weight="700">Isolated Data SG (sg-rds), Parameterized SQL &amp; KMS Encryption at Rest</text>
+  <text x="248" y="442" fill="#1E293B" font-size="11">• sg-rds accepts TCP :5432 strictly from sg-api (zero internet route in Isolated Data Subnets 10.0.21.0/24 &amp; .22.0/24).</text>
+  <text x="248" y="461" fill="#475569" font-size="10.5">• AES-256 KMS volume encryption, node-postgres parameterized queries (SQLi immunity), S3 AES-256 encrypted backups.</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="550" y1="478" x2="550" y2="494" stroke="#0B3A6B" stroke-width="2" marker-end="url(#arrS1)"/>
+
+  <!-- Layer 5 -->
+  <rect x="30" y="500" width="1040" height="84" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.8" filter="url(#sh4)"/>
+  <rect x="30" y="500" width="195" height="84" rx="7" fill="#334155"/>
+  <text x="127.5" y="536" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">LAYER 5: IDENTITY</text>
+  <text x="127.5" y="556" text-anchor="middle" fill="#E2E8F0" font-size="11">IAM, Secrets &amp; Audit</text>
+  <text x="248" y="526" fill="#0F172A" font-size="12.5" font-weight="700">IAM Least Privilege, SSM Parameter Store &amp; Immutable Audit Trail</text>
+  <text x="248" y="548" fill="#1E293B" font-size="11">• EC2 IAM Instance Profile grants scoped S3 PutObject &amp; SSM GetParameter only (no static AWS access keys on disk).</text>
+  <text x="248" y="567" fill="#475569" font-size="10.5">• AWS SSM KMS SecureStrings store JWT &amp; DB secrets; CloudWatch Logs + PostgreSQL audit_logs table record all mutations.</text>
+</svg>

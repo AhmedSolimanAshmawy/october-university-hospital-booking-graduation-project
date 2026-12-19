@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrC1" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#0F5BA7"/>
+    </marker>
+    <marker id="arrC2" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#2F9E44"/>
+    </marker>
+    <marker id="arrC3" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#DC2626"/>
+    </marker>
+    <filter id="sh3" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0B3A6B" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="500" fill="#FFFFFF"/>
+
+  <!-- Title Banner -->
+  <rect x="20" y="14" width="1060" height="44" rx="8" fill="#0B3A6B"/>
+  <text x="550" y="42" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">
+    Figure 3: MAPSS Monorepo Git Governance &amp; GitHub Actions CI/CD Pipeline
+  </text>
+
+  <!-- STAGE 1: FEATURE BRANCHES -->
+  <rect x="24" y="84" width="180" height="285" rx="8" fill="#F8FAFC" stroke="#0F5BA7" stroke-width="1.6" filter="url(#sh3)"/>
+  <rect x="24" y="84" width="180" height="32" rx="7" fill="#0F5BA7"/>
+  <text x="114" y="105" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">1. Feature Branches</text>
+
+  <rect x="38" y="128" width="152" height="48" rx="5" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.2"/>
+  <text x="114" y="148" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">feat/backend-*</text>
+  <text x="114" y="164" text-anchor="middle" fill="#475569" font-size="10">Node 20 Express API</text>
+
+  <rect x="38" y="186" width="152" height="48" rx="5" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.2"/>
+  <text x="114" y="206" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">feat/dashboard-*</text>
+  <text x="114" y="222" text-anchor="middle" fill="#475569" font-size="10">React 18 + TS SPA</text>
+
+  <rect x="38" y="244" width="152" height="48" rx="5" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.2"/>
+  <text x="114" y="264" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">feat/mobile-*</text>
+  <text x="114" y="280" text-anchor="middle" fill="#475569" font-size="10">Flutter Patient App</text>
+
+  <rect x="38" y="302" width="152" height="48" rx="5" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.2"/>
+  <text x="114" y="322" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="700">feat/infra-*</text>
+  <text x="114" y="338" text-anchor="middle" fill="#475569" font-size="10">Docker, Nginx, AWS CI</text>
+
+  <!-- STAGE 2: PR QUALITY GATES -->
+  <rect x="234" y="84" width="230" height="285" rx="8" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="1.8" filter="url(#sh3)"/>
+  <rect x="234" y="84" width="230" height="32" rx="7" fill="#0B3A6B"/>
+  <text x="349" y="105" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">2. PR Quality Gates (ci.yml)</text>
+
+  <rect x="248" y="128" width="202" height="48" rx="5" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="349" y="148" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">Backend Gate (Node 20)</text>
+  <text x="349" y="164" text-anchor="middle" fill="#475569" font-size="10">npm ci | ESLint | Jest API Tests</text>
+
+  <rect x="248" y="186" width="202" height="48" rx="5" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="349" y="206" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">Dashboard Gate (Vite + TS)</text>
+  <text x="349" y="222" text-anchor="middle" fill="#475569" font-size="10">tsc --noEmit | 72 Vitest | Build</text>
+
+  <rect x="248" y="244" width="202" height="48" rx="5" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="349" y="264" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">Flutter Mobile Gate</text>
+  <text x="349" y="280" text-anchor="middle" fill="#475569" font-size="10">flutter analyze | 39/39 Unit Tests</text>
+
+  <rect x="248" y="302" width="202" height="48" rx="5" fill="#FFFFFF" stroke="#F7941D" stroke-width="1.2"/>
+  <text x="349" y="322" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="700">Infra Validation Gate</text>
+  <text x="349" y="338" text-anchor="middle" fill="#475569" font-size="10">Compose Config | nginx -t | bash -n</text>
+
+  <!-- STAGE 3: DEVELOP STAGING -->
+  <rect x="494" y="122" width="165" height="210" rx="8" fill="#EFF6FF" stroke="#2AA3DF" stroke-width="1.8" filter="url(#sh3)"/>
+  <rect x="494" y="122" width="165" height="32" rx="7" fill="#2AA3DF"/>
+  <text x="576.5" y="143" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">3. develop Branch</text>
+  <text x="576.5" y="176" text-anchor="middle" fill="#0B3A6B" font-size="11.5" font-weight="700">Integration Staging</text>
+  <text x="576.5" y="198" text-anchor="middle" fill="#475569" font-size="10">• OpenAPI v1.0 Sync</text>
+  <text x="576.5" y="216" text-anchor="middle" fill="#475569" font-size="10">• 35 Puppeteer E2E</text>
+  <text x="576.5" y="234" text-anchor="middle" fill="#475569" font-size="10">• Staging Compose Test</text>
+  <text x="576.5" y="252" text-anchor="middle" fill="#475569" font-size="10">• Zero-Secret Env Check</text>
+  <rect x="510" y="272" width="133" height="40" rx="5" fill="#FFFFFF" stroke="#0F5BA7" stroke-width="1"/>
+  <text x="576.5" y="290" text-anchor="middle" fill="#0F5BA7" font-size="10.5" font-weight="700">Protected Branch</text>
+  <text x="576.5" y="304" text-anchor="middle" fill="#475569" font-size="9.5">Requires PR + 1 Review</text>
+
+  <!-- STAGE 4: MAIN + BUILD/PUSH -->
+  <rect x="689" y="122" width="180" height="210" rx="8" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.8" filter="url(#sh3)"/>
+  <rect x="689" y="122" width="180" height="32" rx="7" fill="#2F9E44"/>
+  <text x="779" y="143" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">4. main -&gt; Build</text>
+  <text x="779" y="176" text-anchor="middle" fill="#166534" font-size="11.5" font-weight="700">Multi-Stage Docker</text>
+  <text x="779" y="198" text-anchor="middle" fill="#475569" font-size="10">• backend.Dockerfile</text>
+  <text x="779" y="216" text-anchor="middle" fill="#475569" font-size="10">• dashboard.Dockerfile</text>
+  <text x="779" y="234" text-anchor="middle" fill="#475569" font-size="10">  (VITE_USE_MOCK=false)</text>
+  <text x="779" y="254" text-anchor="middle" fill="#0B3A6B" font-size="10.5" font-weight="600">Push Tagged Images:</text>
+  <rect x="703" y="268" width="152" height="44" rx="5" fill="#FFFFFF" stroke="#2F9E44" stroke-width="1.2"/>
+  <text x="779" y="286" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="700">GHCR / Amazon ECR</text>
+  <text x="779" y="302" text-anchor="middle" fill="#475569" font-size="9.5">Immutable :git-sha Tag</text>
+
+  <!-- STAGE 5: DEPLOY & HEALTH VERIFY -->
+  <rect x="899" y="84" width="177" height="285" rx="8" fill="#F8FAFC" stroke="#0B3A6B" stroke-width="1.8" filter="url(#sh3)"/>
+  <rect x="899" y="84" width="177" height="32" rx="7" fill="#0B3A6B"/>
+  <text x="987.5" y="105" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">5. Deploy &amp; Verify</text>
+
+  <rect x="913" y="130" width="149" height="58" rx="5" fill="#EFF6FF" stroke="#0F5BA7" stroke-width="1.2"/>
+  <text x="987.5" y="150" text-anchor="middle" fill="#0B3A6B" font-size="11" font-weight="700">DB Migration First</text>
+  <text x="987.5" y="166" text-anchor="middle" fill="#475569" font-size="9.5">node src/config/migrate.js</text>
+  <text x="987.5" y="180" text-anchor="middle" fill="#475569" font-size="9.5">Zero-Downtime Schema</text>
+
+  <rect x="913" y="200" width="149" height="58" rx="5" fill="#F0FDF4" stroke="#2F9E44" stroke-width="1.2"/>
+  <text x="987.5" y="220" text-anchor="middle" fill="#166534" font-size="11" font-weight="700">Rolling Container Swap</text>
+  <text x="987.5" y="236" text-anchor="middle" fill="#475569" font-size="9.5">AZ-A then AZ-B Target</text>
+  <text x="987.5" y="250" text-anchor="middle" fill="#475569" font-size="9.5">ALB Draining Enabled</text>
+
+  <rect x="913" y="270" width="149" height="82" rx="5" fill="#FFF7ED" stroke="#F7941D" stroke-width="1.4"/>
+  <text x="987.5" y="290" text-anchor="middle" fill="#9A3412" font-size="11" font-weight="700">Post-Deploy Probe</text>
+  <text x="987.5" y="308" text-anchor="middle" fill="#1E293B" font-size="10" font-weight="600">GET /api/v1/health</text>
+  <text x="987.5" y="325" text-anchor="middle" fill="#2F9E44" font-size="10" font-weight="700">200 OK -&gt; Traffic Live</text>
+  <text x="987.5" y="341" text-anchor="middle" fill="#DC2626" font-size="9.5" font-weight="600">Non-200 -&gt; Rollback</text>
+
+  <!-- Forward Pipeline Arrows -->
+  <line x1="204" y1="226" x2="228" y2="226" stroke="#0F5BA7" stroke-width="2" marker-end="url(#arrC1)"/>
+  <line x1="464" y1="226" x2="488" y2="226" stroke="#0F5BA7" stroke-width="2" marker-end="url(#arrC1)"/>
+  <line x1="659" y1="226" x2="683" y2="226" stroke="#2F9E44" stroke-width="2" marker-end="url(#arrC2)"/>
+  <line x1="869" y1="226" x2="893" y2="226" stroke="#2F9E44" stroke-width="2" marker-end="url(#arrC2)"/>
+
+  <!-- BOTTOM: ROLLBACK & GOVERNANCE BAR -->
+  <rect x="24" y="396" width="1052" height="82" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="550" y="420" text-anchor="middle" fill="#991B1B" font-size="12.5" font-weight="700">
+    Automated Rollback &amp; Production Guardrails (Zero-Trust Verification)
+  </text>
+  <text x="550" y="442" text-anchor="middle" fill="#1E293B" font-size="11">
+    If GET /api/v1/health fails 3 consecutive probes (Express + PostgreSQL pool check) -&gt; Pipeline aborts &amp; restores previous immutable :git-sha image tag.
+  </text>
+  <text x="550" y="462" text-anchor="middle" fill="#475569" font-size="10.5">
+    Secrets (JWT, DB Credentials, Meta API Token) are never stored in Git or Docker layers; injected dynamically via AWS SSM Parameter Store &amp; .env runtime mount.
+  </text>
+  <path d="M 987 352 L 987 390" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrC3)"/>
+</svg>

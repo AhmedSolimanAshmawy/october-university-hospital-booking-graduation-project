@@ -6,28 +6,28 @@
 
 ---
 
-## 1. Major Functional & Contract Mismatches (7 Items)
+## 1. Functional & Contract Alignment Status (7 Items)
 
-| # | Feature / Flow | Flutter Mobile App (Current) | Backend API v1.0 (Current) | Impact if Unfixed | Recommended Resolution |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| 1 | **Booking Model: Time Slots vs. Shifts** | Booking screen selects specific **time slots** (`10:00`, `10:30`, `10:45`) inside Morning/Evening periods | Backend models **Shifts** (`start_time`–`end_time`, `capacity`, sequential `queue_number` via `GET /availability?doctorId=&date=`) | Flutter UI cannot render or submit `shiftId` cleanly against real `GET /availability` & `POST /appointments` | Align Flutter booking step to select a **Shift** (showing remaining capacity) OR have Backend return shift slots consistently in `openapi.json` |
-| 2 | **Patient Reschedule Button** | Visible on Appointment card & Appointment details screen | `POST /appointments/:id/reschedule` is **Staff-only** (`R`, `C`, `A`) | Patient tapping Reschedule receives **`403 Forbidden`** | Hide Reschedule button for patients in MVP (or feature-flag for Term 2) |
-| 3 | **Live Queue Tracking** | Calls `GET /appointments/:id/queue` every 5 seconds | **Not in the 60 MVP endpoints** | Screen fails with **`404 Not Found`** on real backend | Add lightweight `GET /appointments/:id/queue` endpoint in Backend (queries active shift `appointments`), OR feature-flag for Term 2 |
-| 4 | **Idempotency & Lost-Reply Check** | Sends `Idempotency-Key` header on `POST /appointments` and polls `GET /appointments/by-request/:requestId` on timeout/5xx | **Not in the 60 MVP endpoints** (Backend prevents duplicates via partial unique index returning `409`) | Status-check screen fails with **`404 Not Found`** | Add `Idempotency-Key` support in Backend, OR have Flutter fallback to `GET /appointments/me` to check if booking exists |
-| 5 | **Registration OTP Screen** | Shows 6-digit SMS OTP verification screen right after `POST /auth/register` | OTP is only implemented for **`POST /auth/forgot-password`** & **`POST /auth/reset-password`**; `POST /auth/register` creates account immediately | Sign-up flow gets stuck waiting for an OTP endpoint that does not exist | Skip OTP screen on sign-up in MVP (go straight to Home after `201 Created`) until Term 2 SMS gateway is integrated |
-| 6 | **In-App Notifications Screen** | Patient notifications list with mark-as-read | `GET /notifications` is **Admin-only (`A`)** for WhatsApp delivery logs | Patient opening notifications bell gets **`403 Forbidden`** | Hide/feature-flag in-app notifications list for Term 2, OR add `GET /notifications/me` in Backend |
-| 7 | **Delete Account Screen** | Confirmation dialog in Profile settings | **Not in the 60 MVP endpoints** | Tapping confirm fails with **`404 Not Found`** | Feature-flag / disable in MVP until Term 2 endpoint is added |
+| # | Feature / Flow | Flutter Mobile App (Final v1.0) | Backend API v1.0 | Status |
+| :-: | :--- | :--- | :--- | :-: |
+| 1 | **Booking Model: Shift-Based (`shiftId`)** | Updated to book by `shiftId` via `GET /availability` & `POST /appointments` | Models **Shifts** (`start_time`–`end_time`, `capacity`, sequential `queue_number`) | `[x]` Resolved in Final Flutter v1.0 |
+| 2 | **Patient Reschedule Button** | Gated via `lib/core/config.dart` feature flag for MVP | `POST /appointments/:id/reschedule` is **Staff-only** (`R`, `C`, `A`) | `[x]` Resolved in Final Flutter v1.0 |
+| 3 | **Live Queue Tracking** | Gated via `lib/core/config.dart` (Fake repo 5s poll) | **Not in the 60 MVP endpoints** | `[ ]` Term-2 Optional (`/queue`) |
+| 4 | **Lost-Reply Check (`GET /appointments/me`)** | Falls back to `GET /appointments/me` to verify booking after timeout/5xx | Active (`GET /appointments/me`) + partial unique index `409` protection | `[x]` Resolved in Final Flutter v1.0 |
+| 5 | **Registration OTP Screen Removal** | Registration OTP screen removed in MVP (proceeds directly after `201 Created`) | OTP implemented on `forgot-password` / `reset-password` | `[x]` Resolved in Final Flutter v1.0 |
+| 6 | **In-App Notifications Screen** | Gated via `lib/core/config.dart` for Term 2 | `GET /notifications` is **Admin-only (`A`)** for WhatsApp delivery logs | `[x]` Resolved in Final Flutter v1.0 |
+| 7 | **Delete Account Screen** | Gated via `lib/core/config.dart` for Term 2 | **Not in the 60 MVP endpoints** | `[x]` Resolved in Final Flutter v1.0 |
 
 ---
 
-## 2. Pending Client-Side Features (Flutter Dev 2 — `ApiMapssRepository`)
+## 2. Client-Side Features & Remaining Live Cutover Items (Flutter Dev 2)
 
-| # | Item | Current Flutter Status | Backend v1.0 Status | Action Needed |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | **Token Refresh (`POST /auth/refresh`)** | Pending (`401` currently forces immediate logout) | Active (`accessToken` + `refreshToken` + `token_version`) | Implement Dio interceptor retry with `POST /auth/refresh` before logging user out |
-| 2 | **Pagination (`?page=&limit=`)** | Pending | Active on all list endpoints (`/clinics`, `/doctors`, `/appointments/me`) | Parse pagination metadata in `ApiMapssRepository` |
-| 3 | **409 Conflict Nearest Times** | "Slot already booked" screen expects nearest available times in `409` error body | Returns `409 Conflict` on full shift / duplicate booking | Align `409` JSON error payload or trigger a follow-up `GET /availability` call from Flutter |
-| 4 | **Official Terms & Privacy Text + FCM** | Temporary summary text / Push notifications pending | WhatsApp notifications handled via background job | Finalize legal text before release; keep FCM scoped for Term 2 |
+| # | Item | Current Flutter Status | Backend v1.0 Status | Status |
+| :-: | :--- | :--- | :--- | :-: |
+| 1 | **Token Refresh (`POST /auth/refresh`)** | Implemented & verified (`39/39` unit tests passing) | Active (`accessToken` + `refreshToken` + `token_version`) | `[x]` Resolved in Final Flutter v1.0 |
+| 2 | **Pagination (`?page=&limit=`)** | Pending full list integration | Active on all list endpoints (`/clinics`, `/doctors`, `/appointments/me`) | `[ ]` Pending |
+| 3 | **409 Conflict Nearest Times** | Handled with follow-up availability refresh | Returns `409 Conflict` on full shift / duplicate booking | `[x]` Resolved in Final Flutter v1.0 |
+| 4 | **Official Terms & Privacy Text + FCM** | FCM scoped for Term 2 | WhatsApp notifications handled via background job | `[ ]` Term-2 Optional (`FCM`) |
 
 ---
 
