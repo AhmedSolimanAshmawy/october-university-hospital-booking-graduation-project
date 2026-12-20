@@ -2,9 +2,9 @@
 ## Cloud Infrastructure & DevOps Engineering — Technical Documentation (Version 1.0 — December 2026)
 
 **Client Organization:** Hospital of October 6 University (O6U)  
-**Team Member (Author):** Ahmed Soliman Ahmed Ashmawy (أحمد سليمان أحمد عشماوي)  
+**Prepared By:** Ahmed Soliman Ahmed Ashmawy (أحمد سليمان أحمد عشماوي)  
 **Student ID & Major:** `23013413` | **Major:** Network Technology (`NT`)  
-**Role:** Cloud & DevOps Engineer  
+**Engineering Track:** Cloud & DevOps Engineering  
 **Academic Supervisor:** Dr. Samy Elsayed Elmokadem  
 **Official Monorepo:** `https://github.com/AhmedSolimanAshmawy/october-university-hospital-booking-graduation-project`
 
@@ -16,39 +16,28 @@
 ---
 
 ## Table of Contents
-1. [Role, Scope & Cross-Team Interfaces](#1-role-scope--cross-team-interfaces)
+1. [Scope, Monorepo Architecture & System Interfaces](#1-scope-monorepo-architecture--system-interfaces)
 2. [Eight-Week Execution Plan & Deliverables](#2-eight-week-execution-plan--deliverables)
 3. [Cloud & DevOps Technology Stack](#3-cloud--devops-technology-stack)
 4. [Cloud Architecture & Infrastructure Implementation](#4-cloud-architecture--infrastructure-implementation)
 5. [Engineering Calculations & Capacity Planning](#5-engineering-calculations--capacity-planning)
 6. [Current Implementation Status (Semester 1 vs. Semester 2 Roadmap)](#6-current-implementation-status-semester-1-vs-semester-2-roadmap)
 7. [Engineering Challenges & DevOps Solutions](#7-engineering-challenges--devops-solutions)
-8. [Appendix — Production Infrastructure Configuration Reference](#8-appendix--production-infrastructure-configuration-reference)
+8. [Appendix — Infrastructure Configuration Reference](#8-appendix--infrastructure-configuration-reference)
 
 ---
 
-## 1. Role, Scope & Cross-Team Interfaces
+## 1. Scope, Monorepo Architecture & System Interfaces
 
-### 1.1 Cloud & DevOps Responsibilities & Governance
+### 1.1 Cloud & DevOps Engineering Scope
 The Cloud & DevOps Engineering track bridges application engineering and hospital production operations for **MAPSS** at the Hospital of October 6 University:
 - **Monorepo Governance & Branch Protection:** Maintains repository structure, `.gitignore` secret exclusions, pull-request quality gates, and branch promotion across `feat/*`, `develop`, and `main`.
 - **Containerization & Orchestration:** Authors multi-stage, non-root Alpine Dockerfiles (`infra/docker/backend.Dockerfile`, `infra/docker/dashboard.Dockerfile`) and deterministic Docker Compose orchestration (`infra/docker-compose.prod.yml`).
 - **Edge Routing & API Gateway:** Configures Nginx 1.27 reverse proxy rules, Gzip compression, immutable static asset caching, React Router SPA fallback, security headers, and multi-tier rate limiting (`infra/nginx/nginx.conf`).
 - **AWS Cloud Architecture & Data Protection:** Designs the target Multi-AZ VPC (`10.0.0.0/16`), EC2 Auto Scaling Group (`t4g.small`), Amazon RDS PostgreSQL 16 Multi-AZ cluster, S3 + CloudFront SPA delivery, ACM TLS 1.3 certificates, IAM least-privilege roles, SSM Parameter Store secrets, and encrypted daily `pg_dump` backups (`infra/scripts/backup-postgres-s3.sh`).
-- **Cross-Team API Contract Enforcement:** Tracks and audits integration alignment across Backend v1.0, Web Dashboard, and Flutter Mobile before disabling mock data modes in production builds.
+- **Cross-Module Contract Enforcement:** Audits API, RBAC, and environment contracts across Backend v1.0, Web Dashboard, and Flutter Mobile prior to production cutover.
 
-### 1.2 Full 8-Member Official Roster & Monorepo Layout
-
-| # | Official Student Name | Student ID | Major | Role |
-| :-: | :--- | :-: | :-: | :--- |
-| 1 | **Ahmed Soliman Ahmed Ashmawy** | `23013413` | NT | **Cloud & DevOps Engineer** |
-| 2 | Ahmed Shaaban Tantawy Hafez | `23018238` | NT | Backend Developer |
-| 3 | Gamal Abdel Nasser Thabit Abdelgawad | `23016039` | NT | Backend Developer |
-| 4 | Adham Tarek Ahmed Mohamed Hommam | `23014791` | NT | Security Specialist |
-| 5 | Abdelrahman Ahmed Bahy Mahmoud | `23017308` | CS | Flutter Developer |
-| 6 | Osama Abdulhamid Mahmoud Khedr | `23013378` | IS | Security Specialist |
-| 7 | Omar Adel Ahmed Dawood | `23011622` | IS | Flutter Developer |
-| 8 | Omar Mohamed El-Nahhas Omar | `23017749` | IS | Frontend Developer |
+### 1.2 Monorepo Structure & Infrastructure Layout
 
 ```text
 october-university-hospital-booking-graduation-project/
@@ -56,18 +45,18 @@ october-university-hospital-booking-graduation-project/
 ├── dashboard/          # React 18.3 + TypeScript 5.6 + Vite 5.4 Staff Web Dashboard (72 Vitest, 35 E2E)
 ├── mobile/             # Flutter (SDK ^3.12.2, flutter_bloc 9.1.1, Dio) Patient App (22 screens, 39/39 tests)
 ├── infra/              # Dockerfiles, docker-compose.prod.yml, nginx.conf, backup-postgres-s3.sh
-├── docs/               # Cross-team alignment checklists, OpenAPI v1.0 specs, figures & book documentation
+├── docs/               # Cross-module alignment checklists, OpenAPI v1.0 specs, figures & book documentation
 └── .github/workflows/  # Monorepo CI/CD quality gates (ci.yml) targeting develop and main
 ```
 
-### 1.3 Cross-Track Interfaces & API v1.0 Contract Alignment
+### 1.3 Cross-Module Interfaces & API v1.0 Contract Alignment
 
-| Interface Track | Technical Integration Scope | Enforced Contract & DevOps Alignment Decision |
+| System Module | Technical Stack & Scope | Enforced Cloud & Contract Alignment |
 | :--- | :--- | :--- |
-| **Backend Developers 1 & 2** | Node.js 20 + Express.js (JavaScript), 60 REST endpoints across 7 modules, `pg` parameterized SQL, `schema.sql`, `migrate.js`, `admin.seeder.js`. | Enforced `GET /api/v1/health` verifying both Express HTTP readiness and PostgreSQL pool connectivity; standardized `TZ=Africa/Cairo`, CORS origin whitelisting, and unified `{ success, data / error }` envelopes. |
-| **Web Dashboard Developer** | React 18.3 + TypeScript 5.6 + Vite 5.4 SPA (`https://mapss-dashboard.vercel.app` staging; CloudFront/S3 or Nginx production). | Aligned 12 endpoint paths & HTTP methods to Backend v1.0 (`POST /auth/login`, `GET /patients?q=`, `GET /availability`, `POST` appointment lifecycle actions, `/staff/*`, `POST /notifications/:id/retry`) and `VITE_USE_MOCK=false`. |
-| **Flutter Developers 1 & 2** | Flutter SDK `^3.12.2`, `flutter_bloc 9.1.1`, `Dio`, `flutter_secure_storage`, 22 active screens, `39/39` passing unit tests. | Aligned shift-based booking via `shiftId`, fallback duplicate verification via `GET /appointments/me`, token refresh via `POST /auth/refresh`, gating Term-2 features in `lib/core/config.dart`, and `--dart-define=USE_FAKE_API=false`. |
-| **Security 1 & 2** | JWT Bearer + `token_version` revocation, `bcrypt` hashing, 4-role RBAC (`P`, `R`, `C`, `A`), TLS 1.3, rate limits, secret hygiene. | Synchronized RBAC matrix across Dashboard `permissions.ts` and Backend `allowto.js`; enforced Nginx rate limiting (`10r/m` on `/api/v1/auth/`), AWS Security Group chaining, KMS encryption, and SSM Parameter Store secrets. |
+| **Backend REST API (`backend/`)** | Node.js 20 LTS + Express.js (JavaScript), 60 REST endpoints across 7 modules, `pg` parameterized SQL, `schema.sql`, `migrate.js`, `admin.seeder.js`. | Enforced `GET /api/v1/health` verifying both Express HTTP readiness and PostgreSQL pool connectivity; standardized `TZ=Africa/Cairo`, CORS origin whitelisting, and unified `{ success, data / error }` envelopes. |
+| **Staff Web Dashboard (`dashboard/`)** | React 18.3 + TypeScript 5.6 + Vite 5.4 SPA (`https://mapss-dashboard.vercel.app` staging; CloudFront/S3 or Nginx production). | Aligned 12 endpoint paths & HTTP methods to Backend v1.0 (`POST /auth/login`, `GET /patients?q=`, `GET /availability`, `POST` appointment lifecycle actions, `/staff/*`, `POST /notifications/:id/retry`) and `VITE_USE_MOCK=false`. |
+| **Patient Mobile App (`mobile/`)** | Flutter SDK `^3.12.2`, `flutter_bloc 9.1.1`, `Dio`, `flutter_secure_storage`, 22 active screens, `39/39` passing unit tests. | Aligned shift-based booking via `shiftId`, fallback duplicate verification via `GET /appointments/me`, token refresh via `POST /auth/refresh`, gating Term-2 features in `lib/core/config.dart`, and `--dart-define=USE_FAKE_API=false`. |
+| **Security & Access Governance** | JWT Bearer + `token_version` revocation, `bcrypt` hashing, 4-role RBAC (`P`, `R`, `C`, `A`), TLS 1.3, rate limits, secret hygiene. | Synchronized RBAC matrix across Dashboard `permissions.ts` and Backend `allowto.js`; enforced Nginx rate limiting (`10r/m` on `/api/v1/auth/`), AWS Security Group chaining, KMS encryption, and SSM Parameter Store secrets. |
 
 ---
 
@@ -75,13 +64,13 @@ october-university-hospital-booking-graduation-project/
 
 | Week | Engineering Focus | Key Technical Deliverables Completed | Status |
 | :-: | :--- | :--- | :-: |
-| **Week 1** | Monorepo & Governance Setup | Initialized GitHub monorepo (`backend/`, `dashboard/`, `mobile/`, `infra/`, `docs/`), configured `.gitignore` secret exclusions, branch protection rules, and team PR workflow. | Completed |
+| **Week 1** | Monorepo & Governance Setup | Initialized GitHub monorepo (`backend/`, `dashboard/`, `mobile/`, `infra/`, `docs/`), configured `.gitignore` secret exclusions, branch protection rules, and PR workflow. | Completed |
 | **Week 2** | Containerization Foundations | Authored multi-stage `backend.Dockerfile` (Node 20 Alpine, non-root `USER node`, `TZ=Africa/Cairo`) and `dashboard.Dockerfile` (Vite build -> Nginx 1.27 Alpine). | Completed |
 | **Week 3** | Nginx Gateway & Compose Stack | Built `infra/nginx/nginx.conf` (Gzip, HSTS, security headers, `auth_limit`/`api_limit` rate limiting, SPA fallback) and `docker-compose.prod.yml` with PostgreSQL 16 + migration ordering. | Completed |
 | **Week 4** | AWS VPC & Security Architecture | Designed target Multi-AZ VPC (`10.0.0.0/16`) across 6 subnets, 3-tier Security Group chain (`sg-alb` -> `sg-api` -> `sg-rds`), IAM least-privilege roles, and SSM Parameter Store schema. | Completed |
 | **Week 5** | CI/CD Pipeline Automation | Implemented `.github/workflows/ci.yml` covering infrastructure syntax checks (Compose, `nginx -t`, Bash lint) plus conditional quality gates for Backend, Dashboard, and Flutter. | Completed |
 | **Week 6** | Backup Automation & Capacity Math | Created `infra/scripts/backup-postgres-s3.sh` (`pg_dump -Fc`, SHA-256, AES-256 S3 upload) and completed full mathematical sizing (RPS, Little’s Law, 5-year DB growth, SLA, AWS TCO). | Completed |
-| **Week 7** | Cross-Team Contract Auditing | Audited Backend v1.0 (60 endpoints) against Web Dashboard (12 path/method mismatches, 4 RBAC rules) and Flutter App (7 contract items) in `docs/ALIGNMENT_CHECKLIST.md`. | Completed |
+| **Week 7** | Cross-Module Contract Auditing | Audited Backend v1.0 (60 endpoints) against Web Dashboard (12 path/method mismatches, 4 RBAC rules) and Flutter App (7 contract items) in `docs/ALIGNMENT_CHECKLIST.md`. | Completed |
 | **Week 8** | Staging Validation & Book Release | Verified Vercel Dashboard demo, prepared AWS EC2/RDS staging cutover runbooks, finalized architecture diagrams (Figures 1–4), and compiled Technical Documentation v1.0. | Completed |
 
 ---
@@ -231,18 +220,18 @@ $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251
 
 ## 7. Engineering Challenges & DevOps Solutions
 
-1. **Cross-Team API Contract Drift:** Enforced `openapi.json` as Single Source of Truth and cataloged 12 Dashboard mismatches, 4 RBAC rules, and 7 Flutter mismatches in `docs/ALIGNMENT_CHECKLIST.md`.
+1. **Cross-Module API Contract Drift:** Enforced `openapi.json` as Single Source of Truth and cataloged 12 Dashboard mismatches, 4 RBAC rules, and 7 Flutter mismatches in `docs/ALIGNMENT_CHECKLIST.md`.
 2. **SPA 404 Errors on Browser Refresh:** Configured Nginx `try_files $uri $uri/ /index.html;` with `no-cache` on `index.html` and immutable 1-year caching on `/assets/`.
 3. **Timezone Drift (`Africa/Cairo` vs. UTC):** Installed `tzdata` and set `TZ=Africa/Cairo` / `PGTZ=Africa/Cairo` while retaining UTC `TIMESTAMPTZ` storage in PostgreSQL.
 4. **Secret Leakage Prevention:** Blocked `.env` and key files via `.gitignore` and mandated AWS SSM Parameter Store (`SecureString`) runtime injection.
 5. **DB Startup Race Condition:** Ordered container dependencies using `pg_isready` (`service_healthy`) and an init `migrate` container (`service_completed_successfully`).
-6. **Concurrent Booking Stress & Pool Limits:** Capped `pg.Pool` at `max=20` per instance (`40 < 87` RDS limit) paired with Nginx `30r/s` rate limiting and partial unique DB indexes.
+6. **Concurrent Booking Stress & Pool Limits:** Capped `pg.Pool` at `max=20` per instance (`40 < 87` RDS limit) paired with Nginx `30r/s` rate limits and partial unique DB indexes.
 7. **Zero-Downtime Migration Ordering:** Pipeline executes `node src/config/migrate.js` strictly prior to rolling AZ-A/AZ-B container swaps and `GET /api/v1/health` checks.
 8. **University Hospital Budget Control:** Leveraged ARM64 Graviton2 (`t4g.small`) and Dual-Tier AWS sizing ($1.50/mo Free Tier staging; $74.95/mo Multi-AZ prod = $0.00288/booking).
 
 ---
 
-## 8. Appendix — Production Infrastructure Configuration Reference
+## 8. Appendix — Infrastructure Configuration Reference
 
 All production infrastructure artifacts reside inside the monorepo:
 - `infra/docker/backend.Dockerfile`
