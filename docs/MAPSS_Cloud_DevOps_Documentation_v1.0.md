@@ -30,11 +30,11 @@
 ## 1. Scope, Monorepo Architecture & System Interfaces
 
 ### 1.1 Cloud & DevOps Engineering Scope
-The Cloud & DevOps Engineering track bridges application engineering and hospital production operations for **MAPSS** at the Hospital of October 6 University:
+The Cloud & DevOps Engineering track bridges application engineering and hospital production operations for **MAPSS** at the Hospital of October 6 University, delivering a **secure, production-ready AWS architecture at $29.59/month ($0.00 for the first 6 months using $200 AWS Free Tier credits)**:
 - **Monorepo Governance & Branch Protection:** Maintains repository structure, `.gitignore` secret exclusions, pull-request quality gates, and branch promotion across `feat/*`, `develop`, and `main`.
 - **Containerization & Orchestration:** Authors multi-stage, non-root Alpine Dockerfiles (`infra/docker/backend.Dockerfile`, `infra/docker/dashboard.Dockerfile`) and deterministic Docker Compose orchestration (`infra/docker-compose.prod.yml`).
 - **Edge Routing & API Gateway:** Configures Nginx 1.27 reverse proxy rules, Gzip compression, immutable static asset caching, React Router SPA fallback, security headers, and multi-tier rate limiting (`infra/nginx/nginx.conf`).
-- **AWS Cloud Architecture & Data Protection:** Designs the target Multi-AZ VPC (`10.0.0.0/16`), EC2 Auto Scaling Group (`t4g.small`), Amazon RDS PostgreSQL 16 Multi-AZ cluster, S3 + CloudFront SPA delivery, ACM TLS 1.3 certificates, IAM least-privilege roles, SSM Parameter Store secrets, and encrypted daily `pg_dump` backups (`infra/scripts/backup-postgres-s3.sh`).
+- **Cost-Optimized AWS Cloud Architecture:** Offloads static SPA traffic to S3 + CloudFront (1 TB/mo Free Tier), runs Node.js 20 API + Nginx on ARM64 Graviton2 (`EC2 t4g.small`), isolates Amazon RDS PostgreSQL 16 inside a zero-internet Private DB Subnet (`10.0.21.0/24`), and automates daily encrypted backups to Amazon S3 (`infra/scripts/backup-postgres-s3.sh`).
 - **Cross-Module Contract Enforcement:** Audits API, RBAC, and environment contracts across Backend v1.0, Web Dashboard, and Flutter Mobile prior to production cutover.
 
 ### 1.2 Monorepo Structure & Infrastructure Layout
@@ -54,9 +54,9 @@ october-university-hospital-booking-graduation-project/
 | System Module | Technical Stack & Scope | Enforced Cloud & Contract Alignment |
 | :--- | :--- | :--- |
 | **Backend REST API (`backend/`)** | Node.js 20 LTS + Express.js (JavaScript), 60 REST endpoints across 7 modules, `pg` parameterized SQL, `schema.sql`, `migrate.js`, `admin.seeder.js`. | Enforced `GET /api/v1/health` verifying both Express HTTP readiness and PostgreSQL pool connectivity; standardized `TZ=Africa/Cairo`, CORS origin whitelisting, and unified `{ success, data / error }` envelopes. |
-| **Staff Web Dashboard (`dashboard/`)** | React 18.3 + TypeScript 5.6 + Vite 5.4 SPA (`https://mapss-dashboard.vercel.app` staging; CloudFront/S3 or Nginx production). | Aligned 12 endpoint paths & HTTP methods to Backend v1.0 (`POST /auth/login`, `GET /patients?q=`, `GET /availability`, `POST` appointment lifecycle actions, `/staff/*`, `POST /notifications/:id/retry`) and `VITE_USE_MOCK=false`. |
+| **Staff Web Dashboard (`dashboard/`)** | React 18.3 + TypeScript 5.6 + Vite 5.4 SPA (`https://mapss-dashboard.vercel.app` staging; CloudFront/S3 production). | Aligned 12 endpoint paths & HTTP methods to Backend v1.0 (`POST /auth/login`, `GET /patients?q=`, `GET /availability`, `POST` appointment lifecycle actions, `/staff/*`, `POST /notifications/:id/retry`) and `VITE_USE_MOCK=false`. |
 | **Patient Mobile App (`mobile/`)** | Flutter SDK `^3.12.2`, `flutter_bloc 9.1.1`, `Dio`, `flutter_secure_storage`, 22 active screens, `39/39` passing unit tests. | Aligned shift-based booking via `shiftId`, fallback duplicate verification via `GET /appointments/me`, token refresh via `POST /auth/refresh`, gating Term-2 features in `lib/core/config.dart`, and `--dart-define=USE_FAKE_API=false`. |
-| **Security & Access Governance** | JWT Bearer + `token_version` revocation, `bcrypt` hashing, 4-role RBAC (`P`, `R`, `C`, `A`), TLS 1.3, rate limits, secret hygiene. | Synchronized RBAC matrix across Dashboard `permissions.ts` and Backend `allowto.js`; enforced Nginx rate limiting (`10r/m` on `/api/v1/auth/`), AWS Security Group chaining, KMS encryption, and SSM Parameter Store secrets. |
+| **Security & Access Governance** | JWT Bearer + `token_version` revocation, `bcrypt` hashing, 4-role RBAC (`P`, `R`, `C`, `A`), TLS 1.3, rate limits, secret hygiene. | Synchronized RBAC matrix across Dashboard `permissions.ts` and Backend `allowto.js`; enforced Nginx rate limiting (`10r/m` on `/api/v1/auth/`), AWS Security Group chaining (`sg-web` -> `sg-rds`), KMS encryption, and SSM Parameter Store secrets. |
 
 ---
 
@@ -67,53 +67,50 @@ october-university-hospital-booking-graduation-project/
 | **Week 1** | Monorepo & Governance Setup | Initialized GitHub monorepo (`backend/`, `dashboard/`, `mobile/`, `infra/`, `docs/`), configured `.gitignore` secret exclusions, branch protection rules, and PR workflow. | Completed |
 | **Week 2** | Containerization Foundations | Authored multi-stage `backend.Dockerfile` (Node 20 Alpine, non-root `USER node`, `TZ=Africa/Cairo`) and `dashboard.Dockerfile` (Vite build -> Nginx 1.27 Alpine). | Completed |
 | **Week 3** | Nginx Gateway & Compose Stack | Built `infra/nginx/nginx.conf` (Gzip, HSTS, security headers, `auth_limit`/`api_limit` rate limiting, SPA fallback) and `docker-compose.prod.yml` with PostgreSQL 16 + migration ordering. | Completed |
-| **Week 4** | AWS VPC & Security Architecture | Designed target Multi-AZ VPC (`10.0.0.0/16`) across 6 subnets, 3-tier Security Group chain (`sg-alb` -> `sg-api` -> `sg-rds`), IAM least-privilege roles, and SSM Parameter Store schema. | Completed |
+| **Week 4** | Cost-Optimized AWS VPC & Security | Designed Lean Single-AZ VPC (`10.0.0.0/16`) with isolated Private DB Subnet (`10.0.21.0/24`), chained SGs (`sg-web` -> `sg-rds`), IAM roles, and SSM Parameter Store schema. | Completed |
 | **Week 5** | CI/CD Pipeline Automation | Implemented `.github/workflows/ci.yml` covering infrastructure syntax checks (Compose, `nginx -t`, Bash lint) plus conditional quality gates for Backend, Dashboard, and Flutter. | Completed |
-| **Week 6** | Backup Automation & Capacity Math | Created `infra/scripts/backup-postgres-s3.sh` (`pg_dump -Fc`, SHA-256, AES-256 S3 upload) and completed full mathematical sizing (RPS, Little’s Law, 5-year DB growth, SLA, AWS TCO). | Completed |
+| **Week 6** | Backup Automation & TCO Optimization | Created `infra/scripts/backup-postgres-s3.sh` (`pg_dump -Fc`, SHA-256, AES-256 S3 upload) and optimized AWS TCO down 60% from $74.95/mo to **$29.59/mo** ($0.00114/booking). | Completed |
 | **Week 7** | Cross-Module Contract Auditing | Audited Backend v1.0 (60 endpoints) against Web Dashboard (12 path/method mismatches, 4 RBAC rules) and Flutter App (7 contract items) in `docs/ALIGNMENT_CHECKLIST.md`. | Completed |
-| **Week 8** | Staging Validation & Book Release | Verified Vercel Dashboard demo, prepared AWS EC2/RDS staging cutover runbooks, finalized architecture diagrams (Figures 1–4), and compiled Technical Documentation v1.0. | Completed |
+| **Week 8** | Staging Validation & Book Release | Verified Vercel Dashboard demo, prepared AWS cutover runbooks, finalized architecture diagrams, and compiled Technical Documentation v1.0. | Completed |
 
 ---
 
 ## 3. Cloud & DevOps Technology Stack
 
-| Infrastructure Layer | Selected Technology / Service | Engineering Rationale & MAPSS Role |
+| Infrastructure Layer | Selected Technology / Service | Cost-Optimized Engineering Rationale & MAPSS Role |
 | :--- | :--- | :--- |
-| **Cloud Provider & Region** | AWS (`eu-central-1` Frankfurt / `me-south-1` Bahrain) | Low-latency regional routing to Cairo, Egypt (~45–65 ms RTT), mature Multi-AZ RDS/ALB support, and KMS encryption. |
-| **Network Isolation** | Amazon VPC (`10.0.0.0/16`), NAT Gateway, 3-Tier Subnets | Separates internet-facing ALB from private Express containers and zero-internet isolated PostgreSQL 16 subnets across 2 AZs. |
-| **Compute Runtime** | EC2 Auto Scaling Group (`t4g.small` — 2 vCPU ARM64, 2 GB RAM) | AWS Graviton2 delivers superior price-performance for Node.js 20 Alpine workloads with 65.8% RAM headroom. |
-| **Database Engine** | Amazon RDS PostgreSQL 16 Multi-AZ (`db.t4g.micro`, 20 GB `gp3`) | Synchronous standby replication (RPO ≈ 0 s), 3,000 baseline IOPS, automated PITR, and native `gen_random_uuid()`, `JSONB`, and partial unique indexes. |
-| **Edge, CDN & TLS** | Route 53, ACM (TLS 1.3), CloudFront + S3, Multi-AZ ALB | Serves immutable Vite `dist/` assets at edge PoPs, terminates HTTPS TLS 1.3 cleanly, and routes `/api/v1/*` to EC2 targets. |
+| **Cloud Provider & Region** | AWS (`eu-central-1` Frankfurt) | Low-latency routing to Cairo (~45–65 ms RTT), full Free Tier / $200 credits eligibility, and mature RDS/CloudFront support. |
+| **Network Isolation** | Amazon VPC (`10.0.0.0/16`): Public + Private DB Subnet | Places EC2 in Public Subnet (`10.0.1.0/24`) and isolates RDS in Private Subnet (`10.0.21.0/24`) — eliminates $32/mo NAT Gateway cost. |
+| **Compute Runtime** | `EC2 t4g.small` (Graviton2 — 2 vCPU ARM64, 2 GB RAM) | $12.26/mo on-demand; delivers up to 40% better price-performance for Node.js 20 than x86 with 73% free RAM headroom. |
+| **Database Engine** | Amazon RDS PostgreSQL 16 (`db.t4g.micro`, 20 GB `gp3`) | $13.98/mo Single-AZ with automated daily backups + PITR, 3,000 IOPS, KMS encryption, and one-click Multi-AZ upgrade readiness. |
+| **Edge, CDN & TLS** | Route 53, ACM (TLS 1.3), CloudFront + S3 | Serves React SPA `dist/` at $0 egress within CloudFront 1 TB/mo Free Tier; free managed SSL certificates via ACM. |
 | **Containerization** | Docker 26+ (Multi-Stage Alpine) & Docker Compose v2 | Guarantees parity between local staging and cloud compute; drops privileges to non-root `USER node` and embeds `HEALTHCHECK` probes. |
-| **Reverse Proxy** | Nginx `1.27-alpine` | Enforces security headers, Gzip level-6 compression, IP-based rate limiting on `/api/v1/auth/` and `/api/v1/`, and SPA `try_files` routing. |
-| **CI/CD & Registry** | GitHub Actions (`ci.yml`) + GHCR / Amazon ECR | Automates syntax checks, ESLint/TypeScript/Vitest/Flutter unit tests, Docker multi-stage builds, and health-gated rolling deployments. |
-| **Secrets & Monitoring** | AWS IAM, SSM Parameter Store (KMS), CloudWatch Logs & Alarms, S3 | Eliminates hardcoded credentials via KMS `SecureString` injection; centralizes logs, SLA alarms, and AES-256 encrypted daily `pg_dump` archives. |
+| **Reverse Proxy** | Nginx `1.27-alpine` | Runs directly on EC2/Docker host — eliminates $17/mo ALB overhead in Lean Production while enforcing rate limits, HSTS, and Gzip. |
+| **CI/CD & Registry** | GitHub Actions (`ci.yml`) + GHCR / Amazon ECR | Automates syntax checks, ESLint/TypeScript/Vitest/Flutter unit tests, Docker multi-stage builds, and health-gated deployments. |
+| **Secrets & Monitoring** | AWS IAM, SSM Parameter Store (KMS), CloudWatch, S3 | Zero hardcoded credentials via KMS `SecureString`; centralizes logs, SLA alarms, and AES-256 encrypted daily `pg_dump` archives. |
 
 ---
 
 ## 4. Cloud Architecture & Infrastructure Implementation
 
-### 4.1 Dual-Tier Deployment Strategy
-1. **Tier 1 — Lean Single-Node Docker Compose (Academic MVP / Staging):** Orchestrates `mapss_postgres`, one-shot `mapss_migrate`, `mapss_api`, and `mapss_gateway` on a single host via `infra/docker-compose.prod.yml`.
-2. **Tier 2 — Full Hospital Multi-AZ Production AWS Architecture:** Serves the React SPA via CloudFront + S3, balances `/api/v1/*` across two `t4g.small` EC2 instances in Private App Subnets via a Multi-AZ ALB, and runs Amazon RDS PostgreSQL 16 Multi-AZ inside Isolated Data Subnets.
+### 4.1 Cost-Optimized Lean AWS Production & Container Strategy
+- **Static Offloading ($0 Compute Cost):** React SPA (`dist/`) is served from Amazon S3 + CloudFront with free ACM TLS 1.3 (9.22 GB/mo sits well inside the 1 TB/mo Free Tier).
+- **Single Graviton2 Node ($12.26/mo):** `EC2 t4g.small` in Public Subnet `10.0.1.0/24` runs Nginx + Node.js 20 / Express API (`:3000`) + `noShow.job.js`.
+- **Isolated RDS PostgreSQL 16 ($13.98/mo):** `db.t4g.micro` (20 GB `gp3`) sits inside Private DB Subnet `10.0.21.0/24` (zero public IP, no IGW), accepting `:5432` strictly from `sg-web`.
 
-![Figure 1: Target AWS Production Multi-AZ Cloud Architecture](figures/fig1_aws_multi_az_architecture.png)
+![Figure 1: Cost-Optimized AWS Cloud Production Architecture](figures/fig_aws_lean_presentation.png)
 
-![Figure 2: Lean Staging / Single-Node Docker Compose & Nginx Reverse Proxy Topology](figures/fig2_docker_nginx_topology.png)
+![Figure 2: Portable Docker Compose & Nginx Reverse Proxy Container Topology](figures/fig2_docker_nginx_topology.png)
 
 ### 4.2 VPC Network Topology & Subnet CIDR Math (`10.0.0.0/16`)
-AWS reserves 5 IP addresses per subnet (Network ID, VPC Router, Amazon DNS, Future Use, Broadcast). Therefore, each `/24` subnet provides:
 
 $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251\text{ usable IP addresses}}$$
 
-| Subnet Name | CIDR Block | AZ | Usable IPs | Routing & Hosted Resources |
+| Subnet Name | CIDR Block | Usable IPs | Deployment Tier | Routing & Hosted Resources |
 | :--- | :--- | :-: | :-: | :--- |
-| **Public Subnet A** | `10.0.1.0/24` | AZ-A | 251 | Route `0.0.0.0/0 -> IGW`; Multi-AZ ALB Node A, NAT Gateway A. |
-| **Public Subnet B** | `10.0.2.0/24` | AZ-B | 251 | Route `0.0.0.0/0 -> IGW`; Multi-AZ ALB Node B, NAT Gateway (WhatsApp Egress). |
-| **Private App Subnet A** | `10.0.11.0/24` | AZ-A | 251 | Route `0.0.0.0/0 -> NAT GW`; EC2 ASG Instance A (Node.js 20 API + Jobs). |
-| **Private App Subnet B** | `10.0.12.0/24` | AZ-B | 251 | Route `0.0.0.0/0 -> NAT GW`; EC2 ASG Instance B (Node.js 20 API). |
-| **Isolated Data Subnet A** | `10.0.21.0/24` | AZ-A | 251 | Local VPC route only (No IGW/NAT); Amazon RDS PostgreSQL 16 Primary. |
-| **Isolated Data Subnet B** | `10.0.22.0/24` | AZ-B | 251 | Local VPC route only (No IGW/NAT); Amazon RDS PostgreSQL 16 Sync Standby. |
+| **Public Subnet A** | `10.0.1.0/24` | 251 | Active (Lean) | Route `0.0.0.0/0 -> IGW`; `EC2 t4g.small` (Nginx + Node.js API + Jobs), `sg-web`. |
+| **Private DB Subnet A** | `10.0.21.0/24` | 251 | Active (Lean) | Local VPC route only (**No IGW / Zero Public IP**); RDS PostgreSQL 16 (`sg-rds`). |
+| **Reserved AZ-B / Multi-AZ** | `10.0.2.0/24`, `.11–12.0/24`, `.22.0/24` | 4 × 251 | Scale-Up Ready | Pre-allocated for ALB, Private App ASG, and RDS Multi-AZ Sync Standby. |
 
 ### 4.3 Multi-Stage Docker Containerization & Runtime Hardening
 - **`infra/docker/backend.Dockerfile`:** Multi-stage Node 20 Alpine build (`npm ci --omit=dev`), `TZ=Africa/Cairo`, non-root `USER node`, `EXPOSE 3000`, `HEALTHCHECK` probing `http://127.0.0.1:3000/api/v1/health`.
@@ -132,8 +129,11 @@ $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251
 ### 4.6 GitHub Actions CI/CD Pipeline & Automated Health Verification
 ![Figure 3: MAPSS Monorepo Git Governance & GitHub Actions CI/CD Pipeline](figures/fig3_cicd_pipeline.png)
 
-### 4.7 Defense-in-Depth Security, IAM & Backup / Disaster Recovery
-![Figure 4: Defense-in-Depth Cloud Security & Network Isolation Chain](figures/fig4_security_defense_layers.png)
+### 4.7 4-Layer Defense-in-Depth Security & Backup / Disaster Recovery
+![Figure 4: 4-Layer Defense-in-Depth Cloud Security Architecture on AWS](figures/fig_aws_security_presentation.png)
+
+### 4.8 Optional Multi-AZ Enterprise Scale-Up Path
+![Figure 5: Optional Multi-AZ Enterprise Scale-Up Reference Architecture](figures/fig1_aws_multi_az_architecture.png)
 
 ---
 
@@ -149,8 +149,8 @@ $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251
 
 ### 5.2 Compute & PostgreSQL Connection Pool Sizing (Little's Law)
 - **Little's Law ($L = \lambda \times W$):** At $\lambda = 100\text{ req/s}$ and mean latency $W = 0.035\text{ s}$ ($35\text{ ms}$), $L = \mathbf{3.5}$ concurrent in-flight requests (worst-case $W = 120\text{ ms} \Rightarrow L = \mathbf{12}$).
-- **Connection Pool:** `pg.Pool` `max = 20` connections/instance ($2\text{ instances} \times 20 = 40 < 87$ RDS `db.t4g.micro` limit).
-- **RAM Budget (`t4g.small`, 2 vCPU, 2,048 MB):** OS/kernel `320 MB` + Docker/containerd `140 MB` + Node.js API (`--max-old-space-size=512`, typical RSS `180 MB`) + CloudWatch agent `60 MB` $= 700\text{ MB}$ used (**65.8% free RAM headroom**).
+- **Connection Pool:** `pg.Pool` `max = 20` connections ($< 87$ RDS `db.t4g.micro` limit).
+- **RAM Budget (`EC2 t4g.small`, 2 vCPU, 2,048 MB):** OS + Nginx + Node.js (PM2) + CloudWatch agent uses `~550 MB` (**73% free RAM headroom**).
 
 ### 5.3 PostgreSQL 12-Table Storage & 5-Year Growth Model
 
@@ -172,38 +172,33 @@ $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251
 - **Dashboard SPA Static Delivery (~185 KB compressed):** $\mathbf{< 1.50\text{ GB/month}}$.
 - **Total Egress:** $\approx \mathbf{9.22\text{ GB/month}}$ ($0.00$ egress charge within CloudFront `1 TB/mo` & EC2 `100 GB/mo` free tiers).
 
-### 5.5 High Availability, Composite SLA, RTO & RPO Mathematics
-- **Parallel 2-AZ EC2 Availability:** $\text{SLA}_{\text{EC2, 2-AZ}} = 1 - (1 - 0.995)^2 = \mathbf{99.9975\%}$.
-- **Serial Critical Path:** $\text{SLA}_{\text{total}} = 100\% \times 99.99\% \times 99.9975\% \times 99.95\% = \mathbf{99.9375\% \approx 99.94\%}$.
-- **Max Annual Unplanned Downtime:** $(1 - 0.999375) \times 525,600\text{ min} = \mathbf{328.5\text{ min/year}}$ ($\mathbf{5.48\text{ hours/year}}$ vs. $43.8\text{ hours/year}$ on a single-AZ $99.5\%$ VM — **$8\times$ downtime reduction**).
-- **DR Metrics:** $\text{RPO} \approx 0\text{ s}$ (Multi-AZ sync standby) / $< 5\text{ min}$ (PITR); $\text{RTO} = 60\text{–}120\text{ s}$.
+### 5.5 High Availability, SLA (99.5% -> 99.94%), RTO & RPO Math
+- **Lean Single-AZ Production SLA:** **`99.5%` uptime** (Automated Daily RDS Backups + PITR + S3 snapshots).
+- **Multi-AZ Scale-Up SLA:** $\text{SLA}_{\text{EC2, 2-AZ}} = 1 - (1 - 0.995)^2 = 99.9975\% \Rightarrow \text{SLA}_{\text{total}} = 100\% \times 99.99\% \times 99.9975\% \times 99.95\% = \mathbf{99.94\%}$ ($8\times$ downtime reduction: `5.48 hrs/yr` vs `43.8 hrs/yr`; $\text{RPO} \approx 0\text{ s}$, $\text{RTO} = 60\text{–}120\text{ s}$).
 
-### 5.6 AWS Monthly Cost Estimation, TCO & Unit Economics
+### 5.6 AWS Cost Optimization ($29.59/mo) & Unit Economics ($0.00114)
 
-#### Table A — Tier 1: Academic / MVP Staging Profile
+#### Table A — Primary Lean AWS Production (`eu-central-1`, On-Demand USD)
 
-| Resource Component | AWS Free Tier (12 Mo) | Post-Free-Tier Single VM |
-| :--- | ---: | ---: |
-| Compute (`1 × EC2 t4g.small` Docker Compose stack) | $0.00 | $12.26 |
-| Storage (`30 GB EBS gp3`) | $0.00 | $2.40 |
-| Amazon S3 Daily Backups (30-day lifecycle) | $0.00 | $0.54 |
-| Route 53 Hosted Zone + Domain + TLS | $1.50 | $3.30 |
-| **Tier 1 Monthly Total** | **$1.50 / month** | **$18.50 / month** |
-
-#### Table B — Tier 2: Full Hospital Multi-AZ Production (On-Demand USD)
-
-| Resource | Sizing & Pricing Basis | Monthly Cost |
+| AWS Service / Resource | Sizing & Pricing Basis | Monthly Cost |
 | :--- | :--- | ---: |
-| `2 × EC2 t4g.small` | 730 hrs @ $0.0168/hr | $24.53 |
-| `EBS gp3` | 2 × 20 GB @ $0.08/GB-mo | $3.20 |
-| `Application Load Balancer` | 730 hrs + 0.1 LCU | $17.01 |
-| `RDS PostgreSQL db.t4g.micro Multi-AZ` | 730 hrs @ $0.032/hr + 20 GB Multi-AZ `gp3` @ $0.23/GB | $27.96 |
-| `S3 + CloudFront + ACM SSL` | SPA `dist/` + 15 GB Backups | $0.35 |
-| `Route 53` | 1 Hosted Zone + ~2M queries | $1.30 |
-| `CloudWatch + SSM Parameter Store` | 5 GB Logs + 6 Alarms + KMS params | $0.60 |
-| **Monthly Total** | **Annual: $899.40/yr (~$51.20/mo w/ 1-Yr Savings Plans)** | **$74.95 / month** |
+| `EC2 t4g.small` (Graviton2) | 2 vCPU ARM64, 2 GB RAM — Nginx + Express API + Jobs | $12.26 |
+| `EBS gp3` Storage | 20 GB @ $0.08/GB-mo | $1.60 |
+| `RDS PostgreSQL 16 (db.t4g.micro)` | Single-AZ + 20 GB `gp3` + Automated Backups (PITR) | $13.98 |
+| `S3 + CloudFront + ACM SSL` | React Dashboard `dist/` + Encrypted Backups | $0.35 |
+| `Route 53 DNS` | Hosted Zone + ~2M queries | $0.90 |
+| `CloudWatch + SSM Parameter Store` | API/Nginx Log Streams + Alarms + KMS Secrets | $0.50 |
+| **Total Lean Production (On-Demand)** | **Annual: $355.08/yr (1-Yr Savings Plan: ~$21.00/mo)** | **$29.59 / mo** |
 
-- **Unit Cost per Appointment ($26,000\text{ bookings/month}$):** $\$74.95 / 26,000 = \mathbf{\$0.00288\text{ per booking}}$ ($< 0.3$ US cents).
+#### Table B — Deployment Cost Comparison
+
+| Tier | Monthly Cost | Annual TCO | Use Case & Key Advantage |
+| :--- | ---: | ---: | :--- |
+| **Initial Launch (First 6 Months)** | **$0.00 / mo** | $0.00 (6 mos) | Covered 100% by **$200 AWS Free Tier Credits** |
+| **Lean Single-AZ Production (Primary)** | **$29.59 / mo** | $355.08 / yr | **60% cheaper** than Multi-AZ; saves **$544.32/yr** w/ full DB isolation |
+| **Multi-AZ Scale-Up (Optional Future)** | $74.95 / mo | $899.40 / yr | Adds ALB + 2-AZ ASG + Sync RDS (`99.94%` SLA) |
+
+- **Unit Cost per Appointment ($26,000\text{ bookings/month}$):** $\$29.59 / 26,000 = \mathbf{\$0.00114\text{ per appointment}}$ (~1/10th of a US cent!).
 
 ---
 
@@ -211,23 +206,23 @@ $$\text{Usable Hosts per /24 Subnet} = 2^{(32 - 24)} - 5 = 256 - 5 = \mathbf{251
 
 | Domain / Component | First-Semester Verified Status (Completed) | Second-Semester Roadmap (Pending Cutover) |
 | :--- | :--- | :--- |
-| **Container & Gateway Artifacts** | `backend.Dockerfile`, `dashboard.Dockerfile`, `nginx.conf`, `docker-compose.prod.yml`, and `backup-postgres-s3.sh` authored and validated. | Provision live AWS EC2/RDS environment in `eu-central-1` and attach production ACM TLS 1.3 domain certificates. |
-| **CI/CD & Quality Gates** | `.github/workflows/ci.yml` active for `develop` and `main`; Dashboard (72 Vitest, 35 E2E) & Flutter (39/39 unit tests) verified. | Enable automated ECR image push and SSM/SSH rolling deploy step once all modules merge to `main`. |
+| **Container & Gateway Artifacts** | `backend.Dockerfile`, `dashboard.Dockerfile`, `nginx.conf`, `docker-compose.prod.yml`, and `backup-postgres-s3.sh` authored and validated. | Provision live Lean AWS `EC2 t4g.small` + Private `RDS db.t4g.micro` in `eu-central-1` with ACM TLS 1.3. |
+| **CI/CD & Quality Gates** | `.github/workflows/ci.yml` active for `develop` and `main`; Dashboard (72 Vitest, 35 E2E) & Flutter (39/39 unit tests) verified. | Enable automated ECR/GHCR deploy step once all modules merge to `main`. |
 | **Backend Production Readiness** | 60 REST endpoints designed in `openapi.json`; `schema.sql`, `migrate.js`, `admin.seeder.js`, and `GET /api/v1/health` specified. | Implement placeholder modules (`departments/`, `auditLogs/`), whitelist CORS origins, and run live DB migrations. |
-| **Client Production Cutover** | Dashboard live on Vercel staging demo; Flutter 22 active screens running on `FakeMapssRepository`. | Execute 12 Dashboard endpoint/RBAC fixes, complete Flutter pagination/live E2E testing with `USE_FAKE_API=false`, switch off mock flags, and run live E2E tests. |
+| **Client Production Cutover** | Dashboard live on Vercel staging demo; Flutter 22 active screens running on `FakeMapssRepository`. | Execute 12 Dashboard endpoint/RBAC fixes, complete Flutter pagination/live E2E testing with `USE_FAKE_API=false`, and flip `VITE_USE_MOCK=false`. |
 
 ---
 
 ## 7. Engineering Challenges & DevOps Solutions
 
-1. **Cross-Module API Contract Drift:** Enforced `openapi.json` as Single Source of Truth and cataloged 12 Dashboard mismatches, 4 RBAC rules, and 7 Flutter mismatches in `docs/ALIGNMENT_CHECKLIST.md`.
-2. **SPA 404 Errors on Browser Refresh:** Configured Nginx `try_files $uri $uri/ /index.html;` with `no-cache` on `index.html` and immutable 1-year caching on `/assets/`.
-3. **Timezone Drift (`Africa/Cairo` vs. UTC):** Installed `tzdata` and set `TZ=Africa/Cairo` / `PGTZ=Africa/Cairo` while retaining UTC `TIMESTAMPTZ` storage in PostgreSQL.
-4. **Secret Leakage Prevention:** Blocked `.env` and key files via `.gitignore` and mandated AWS SSM Parameter Store (`SecureString`) runtime injection.
-5. **DB Startup Race Condition:** Ordered container dependencies using `pg_isready` (`service_healthy`) and an init `migrate` container (`service_completed_successfully`).
-6. **Concurrent Booking Stress & Pool Limits:** Capped `pg.Pool` at `max=20` per instance (`40 < 87` RDS limit) paired with Nginx `30r/s` rate limits and partial unique DB indexes.
-7. **Zero-Downtime Migration Ordering:** Pipeline executes `node src/config/migrate.js` strictly prior to rolling AZ-A/AZ-B container swaps and `GET /api/v1/health` checks.
-8. **University Hospital Budget Control:** Leveraged ARM64 Graviton2 (`t4g.small`) and Dual-Tier AWS sizing ($1.50/mo Free Tier staging; $74.95/mo Multi-AZ prod = $0.00288/booking).
+1. **University Hospital Budget Control:** Eliminated idle NAT Gateways (~$32/mo) and ALBs (~$17/mo), engineering Lean AWS Production on Graviton2 + CloudFront/S3 at **$29.59/mo** (60% cheaper, $0 for 6 mos w/ $200 credits, `$0.00114`/booking).
+2. **Cross-Module API Contract Drift:** Enforced `openapi.json` as Single Source of Truth and cataloged 12 Dashboard mismatches, 4 RBAC rules, and 7 Flutter mismatches in `docs/ALIGNMENT_CHECKLIST.md`.
+3. **SPA 404 Errors on Browser Refresh:** Configured Nginx `try_files $uri $uri/ /index.html;` with `no-cache` on `index.html` and immutable 1-year caching on `/assets/`.
+4. **Timezone Drift (`Africa/Cairo` vs. UTC):** Installed `tzdata` and set `TZ=Africa/Cairo` / `PGTZ=Africa/Cairo` while retaining UTC `TIMESTAMPTZ` storage in PostgreSQL.
+5. **Secret Leakage Prevention:** Blocked `.env` and key files via `.gitignore` and mandated AWS SSM Parameter Store (`SecureString`) runtime injection.
+6. **DB Startup Race Condition:** Ordered container dependencies using `pg_isready` (`service_healthy`) and an init `migrate` container (`service_completed_successfully`).
+7. **Concurrent Booking Stress & Pool Limits:** Capped `pg.Pool` at `max=20` (`< 87` RDS limit) paired with Nginx `30r/s` rate limits and partial unique DB indexes.
+8. **Zero-Downtime Migration Ordering:** Pipeline executes `node src/config/migrate.js` strictly prior to rolling service swaps and `GET /api/v1/health` checks.
 
 ---
 
